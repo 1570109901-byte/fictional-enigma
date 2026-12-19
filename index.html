@@ -1,281 +1,1259 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a5e4f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="句子森林">
+<meta name="format-detection" content="telephone=no">
+<title>句子森林 · Sentence Woods</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#060916;color:#eff7ff;font-family:Arial,"Microsoft YaHei",sans-serif;user-select:none}
-main{max-width:650px;margin:auto;padding:22px 20px 26px;background:radial-gradient(ellipse at 50% 45%,#15204455,transparent 70%)}
-header,footer,.stats{display:flex;align-items:center;justify-content:space-between}
-.logo{font-weight:900;letter-spacing:5px;font-size:21px}
-.logo i{color:#68f4ed;font-style:normal}
-small{color:#7889ad;font-size:10px;letter-spacing:2px}
-button{border:1px solid #273650;background:#10182b;color:#a5b9db;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:13px}
-button:hover{background:#243659;color:white}
-button:disabled{opacity:.4}
-.stats{margin-top:24px;padding:0 12px}
-.stat{text-align:center}
-.stat b{display:block;font:600 27px monospace;margin-top:6px}
-#s{color:#68f4ed}
-#b{color:#ffda87}
-canvas{width:100%;display:block;touch-action:none;cursor:pointer;outline:none}
-footer{justify-content:center;gap:22px;font-size:12px;color:#9daecc}
-.legend{display:flex;align-items:center;gap:7px}
-.dot{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 12px currentColor;background:currentColor}
-.hint{text-align:center;color:#8292b5;font-size:12px;margin:20px 0 0;line-height:1.8}
-kbd{border:1px solid #30405e;padding:3px 8px;border-radius:5px;background:#10192c;color:#d2def6}
+:root{--ink:#23483e;--dark:#195c44;--green:#23815c;--milk:#fffdf4;--edge:#dce4c8;--gold:#f4aa36}
+body{margin:0;color:var(--ink);font:600 16px/1.4 "Trebuchet MS","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#a7e3ee;min-height:100vh;min-height:100dvh;isolation:isolate}
+h1,h2,p,h3{margin:0}
+button,select{cursor:pointer;font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;border-radius:17px;background:var(--milk);padding:11px 18px;transition:transform .16s,background .16s,box-shadow .16s;display:inline-flex;justify-content:center;align-items:center;gap:8px;box-shadow:0 4px 0 #225b502b;user-select:none}
+button:focus-visible,select:focus-visible{outline:4px solid #1683bb;outline-offset:4px}
+button:disabled{opacity:.5;cursor:default}
+@media(hover:hover){button:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.025)}}
+button:not(:disabled):active{transform:translateY(3px)}
+[hidden]{display:none!important}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle;flex:none}
+.grass{width:36px;height:36px;vertical-align:middle}
+.heart{width:23px;height:23px;vertical-align:middle}
+.row,nav,.topbar,.levelhead,#result,.between{display:flex;align-items:center;gap:12px}
+.topbar,.levelhead,#result,.between{justify-content:space-between}
+#forest{width:100%;height:100%;position:fixed;inset:0;z-index:-1;pointer-events:none}
+.drift{animation:cloud 30s infinite alternate ease-in-out}
+@keyframes cloud{to{transform:translateX(65px)}}
+.topbar{max-width:1550px;margin:0 auto;padding:clamp(15px,3.6vh,42px) 4.3% 0}
+.brand{display:flex;align-items:center;gap:12px;color:#184939;font-weight:1000;font-size:clamp(24px,2.15vw,32px);letter-spacing:.08em;line-height:1.22;text-shadow:0 2px #fff6}
+.brand>svg{height:59px;width:59px;transform:rotate(-13deg);filter:drop-shadow(0 3px 0 #35635a25)}
+.brand span,#english{display:block;letter-spacing:.14em;font:bold 12px/1.4 'Trebuchet MS',sans-serif}
+nav button{border-radius:30px;border:2px solid #fff;padding:0 20px;height:48px;font-weight:800}
+.round{width:48px;padding:0}
+#storage.warn{background:#ffe2bc}
+main{display:grid;align-items:center;grid-template-columns:minmax(0,35fr) minmax(0,65fr);width:min(89%,1150px);gap:clamp(26px,4vw,70px);margin:0 auto;min-height:calc(100svh - 110px);padding:24px 0 clamp(35px,6.5svh,80px)}
+.sheet{background:var(--milk);border-radius:36px;padding:clamp(20px,3.5vh,36px) clamp(21px,3vw,44px) clamp(26px,4.2vh,46px);border:5px solid white;box-shadow:0 8px 0 #ebd8a9,0 11px 0 #5b6f4833,0 24px 46px #31573b2b;min-width:0;position:relative}
+#chapter{border-radius:15px;color:#fff;background:#2a8860;box-shadow:0 3px 0 #1b694b;white-space:nowrap;padding:8px 15px;font-weight:800}
+h2{letter-spacing:.035em;font-size:clamp(18px,1.6vw,23px);line-height:1.35}
+#english{letter-spacing:.02em;font-size:14px;color:#60816d;margin-top:2px}
+#counter{color:#6d806c;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#counter b{font-size:23px;color:#1d7754;margin-right:4px}
+#progress{display:flex;gap:5px;margin:19px 0 0}
+#progress i{height:9px;border-radius:10px;flex:1;background:#e4ead8;box-shadow:inset 0 1px 2px #38552f17}
+#progress i.past{background:#72c668}
+#progress i.current{background:#ffbc40}
+#task{text-align:center;margin:clamp(23px,4vh,41px) 0 21px}
+h1{font-size:clamp(26px,2.35vw,36px);font-weight:900;line-height:1.38;text-wrap:balance;padding-left:.25em}
+h1.long{font-size:clamp(22px,2vw,30px)}
+h1 span{display:inline-block;max-width:100%}
+#prompt{margin-top:9px;color:#68806b;font-size:16px;line-height:1.5}
+#prompt.solved{color:#1f744e;font-size:clamp(21px,2vw,29px);line-height:1.36;overflow-wrap:anywhere}
+#prompt.solved button{border-radius:50%;width:39px;height:39px;padding:0;background:#d6f0d6;color:#167450;margin-left:10px;vertical-align:middle}
+#pad{position:relative;border-radius:23px;background:radial-gradient(#b5d7be88 1.15px,transparent 1.4px) center/17px 17px,#eff6e8;box-shadow:inset 0 2px 4px #264b2621;display:grid;align-items:center;min-height:clamp(140px,21vh,205px);padding:12px 16px}
+#diagram svg{display:block;width:100%;height:auto;margin:auto;overflow:visible;max-height:clamp(205px,32vh,295px)}
+#diagram .target rect{animation:light 1.85s ease-in-out infinite}
+@keyframes light{50%{fill:#ffedb4}}
+#diagram text{pointer-events:none}
+#cards{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:18px 15px;margin:clamp(23px,3.6vh,37px) auto 4px}
+#cards:empty{display:none}
+.tile{background:#fff;color:#22493c;font-size:clamp(20px,1.75vw,27px);border:2px solid #d0dec6;border-radius:17px;min-width:115px;padding:12px 23px;box-shadow:0 5px 0 #c8d8bc,0 7px 8px #37674012;font-weight:bold}
+#cards.few .tile{min-width:clamp(118px,10vw,160px)}
+#cards.many .tile{min-width:0;padding:10px 18px;font-size:21px}
+@media(hover:hover){.tile:hover{border-color:#54bb83;background:#f3fff7;box-shadow:0 5px 0 #78c995}}
+.tile.wrong{animation:shake .35s both;background:#ffe1ce;border-color:#ed9877;box-shadow:0 4px #eea286}
+@keyframes shake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(6px)}}
+#feedback{display:flex;align-items:center;gap:10px;border-radius:18px;color:#80461b;background:#ffedd4;line-height:1.6;padding:12px 16px;margin-top:21px}
+#feedback .ic{color:#c4741d;width:26px;height:26px}
+#result{margin-top:24px;flex-wrap:wrap}
+#earned{display:flex;gap:7px;font-size:18px;align-items:center;color:#307943}
+.green{background:#238059;color:white;box-shadow:0 4px #195b44;padding:11px 23px}
+#next{font-size:18px;min-width:134px}
+#petPlace{display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(5.4vh);position:relative;align-self:center}
+#talk{background:var(--milk);border:3px solid white;border-radius:23px;padding:13px 21px;font-weight:750;color:#385c41;box-shadow:0 5px 0 #3c684226,0 8px 19px #3572691a;text-align:center;position:relative;line-height:1.57;font-size:clamp(16px,1.3vw,20px);z-index:1;text-wrap:balance;max-width:94%}
+#talk:after{content:"";position:absolute;bottom:-12px;left:calc(50% - 11px);width:21px;height:21px;border-radius:0 0 5px 0;transform:rotate(45deg);background:inherit;box-shadow:3px 3px 0 #3c684220}
+#talk.hungry{color:#8b4a1c;background:#fff0c1}
+.meadow{position:relative;width:min(82%,34vh,294px);margin-top:5px}
+.shadow{position:absolute;background:#37683044;border-radius:50%;width:102%;left:-1%;bottom:-1%;height:12%;filter:blur(2px)}
+#bunny{display:block;width:100%;padding:0;background:none;box-shadow:none;position:relative;border-radius:40%;transform-origin:50% 100%}
+#bunny:active{transform:scale(.96, .94)}
+#rabbit{width:100%;display:block;overflow:visible;filter:drop-shadow(0 3px 0 #62432f22);transform-origin:50% 97%}
+#earL{transform-origin:101px 116px;animation:ear 4.6s infinite}
+#earR{transform-origin:193px 116px;animation:ear 5.3s 1.1s infinite reverse}
+#eyes{transform-origin:157px 172px;animation:blink 5.1s 1s infinite}
+#tuft{transform-origin:145px 105px;animation:sway 3.2s ease-in-out infinite alternate}
+.chest{transform-origin:150px 332px;animation:breathe 3s ease-in-out infinite}
+#head{transform-origin:149px 231px;animation:incline 8s ease-in-out infinite}
+@keyframes incline{0%,40%,72%,100%{transform:rotate(0)}54%,62%{transform:rotate(-5deg)}}
+@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(9deg)}}
+@keyframes breathe{50%{transform:scale(1.016,.971)}}
+@keyframes blink{0%,55%,61%,76%,82%,100%{transform:scaleY(1)}58%,79%{transform:scaleY(.07)}}
+@keyframes ear{0%,60%,72%,84%,100%{transform:rotate(0)}66%{transform:rotate(-12deg)}78%{transform:rotate(7deg)}}
+#happyEyes,.nibble{display:none}
+.eating #eyes,.glee #eyes{display:none}
+.eating #happyEyes,.glee #happyEyes,.eating .nibble{display:block}
+.eating .nibble{transform-origin:161px 197px;animation:bite .35s 5 ease-in-out}
+@keyframes bite{0%{transform:scale(1) rotate(6deg)}50%{transform:scale(.72) rotate(16deg)}100%{transform:scale(.93) rotate(-2deg)}}
+.eating #head{animation:chew .35s 5 ease-in-out}
+@keyframes chew{50%{transform:translateY(6px) rotate(2deg)}}
+#bunny.leap #rabbit{animation:jump .66s ease-in-out}
+.armed #bunny #rabbit{animation:jump 1.8s infinite ease-in-out}
+.armed #bunny{filter:drop-shadow(0 0 10px #fffc91)}
+@keyframes jump{0%,66%,100%{transform:none}12%{transform:scale(1.05,.93)}31%{transform:translateY(-10%) rotate(-3deg)}49%{transform:scale(1.08,.92)}56%{transform:scale(.98,1.03)}}
+#fodder{border:3px solid white;border-radius:48px;background:#fffbea;color:#325d32;gap:10px;box-shadow:0 5px 0 #4763304a,0 8px 12px #39662c22;min-height:63px;padding:5px 13px 5px 15px;font-size:19px;font-weight:850;margin-top:3px}
+#fodder .grass{height:48px;width:48px;transform:rotate(12deg)}
+#fodder b{display:inline-block;min-width:42px;padding:3px 12px;background:#dcedbb;color:#345c26;border-radius:30px;font-size:19px}
+#fodder[aria-pressed=true]{background:#ffe795;border-color:#fffbe1;box-shadow:0 0 0 4px #dd8323,0 4px 0 5px #a65522}
+#fodder[aria-pressed=true] .grass{animation:sway 1s ease-in-out infinite alternate;transform-origin:50% 70%}
+#fodder.catch .grass{animation:pop .42s ease-in-out}
+@keyframes pop{50%{transform:scale(1.45) rotate(-12deg)}}
+.fx{position:fixed;pointer-events:none;z-index:10}
+.fx .grass{width:51px;height:51px;filter:drop-shadow(0 4px 3px #3332)}
+.fx .heart{width:29px;height:29px}
+dialog{padding:0;border:4px solid white;border-radius:27px;color:inherit;background:var(--milk);width:min(570px,94vw);box-shadow:0 14px 50px #23453f4d;max-height:88svh;overscroll-behavior:contain}
+dialog::backdrop{background:#163f36a3;backdrop-filter:blur(4px)}
+.modalHead{position:sticky;top:0;z-index:1;background:var(--milk);padding:19px 24px 10px}
+.modalHead button{background:#e9f2df;box-shadow:none;border-radius:50%;width:38px;height:38px}
+.modalBody{padding:5px 24px 25px}
+.modalBody p{font-weight:550;color:#51705c;margin-bottom:13px;line-height:1.65}
+.modalBody b{color:#266b44}
+.modalBody button,.modalBody select{font-size:16px;border-radius:14px}
+.soft,.modalBody select{background:#e6f1d9;box-shadow:0 3px #cdddbe;padding:10px 15px}
+.modalBody select{appearance:none;border:0}
+.levels,.actions,.numbers{display:grid;gap:13px 10px;grid-template-columns:1fr 1fr;margin-top:16px}
+.levels button{background:#e8f2db;align-items:start;text-align:left;padding:13px 11px;flex-direction:column;gap:4px}
+.levels button.here,.numbers .here{outline:3px solid #e7a53c}
+.levels button small{font-size:14px;color:#447755}
+.numbers{grid-template-columns:repeat(5,1fr)}
+.numbers button{padding:9px 3px;position:relative;background:#eef2df}
+.numbers .complete{background:#bfe8b8}
+.numbers .ic{width:15px;height:15px}
+.slotRow,.line{padding:13px 0;border-top:1px solid #dde5ca;gap:8px}
+.slotRow strong{display:block}
+.slotRow span,.line small{display:block;color:#5a735e;font-size:14px}
+.slotRow>div{flex:1}
+.slotRow button{padding:9px 13px}
+#toast{position:fixed;z-index:40;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#244c40;color:white;border-radius:16px;text-align:center;max-width:95%;width:max-content;pointer-events:none}
+@media(min-width:821px) and (max-height:800px){
+ .topbar{padding-top:16px}.brand>svg{width:51px;height:51px}main{min-height:calc(100svh - 76px);padding:17px 0 34px}
+ .sheet{padding-top:20px;padding-bottom:26px}#task{margin:18px 0 16px}#progress{margin-top:14px}#cards{margin-top:21px}
+ .tile{padding:9px 18px}.meadow{width:min(84%,35vh,270px)}#petPlace{transform:translateY(3vh)}
+}
+@media(min-width:821px) and (max-width:1090px){
+ main{width:94%;grid-template-columns:30fr 70fr;gap:2.5vw}
+ #talk{padding:11px 13px}#fodder{font-size:17px}
+}
+@media(max-width:820px){
+ #forest{width:142%;left:-21%}
+ .topbar{padding:14px 3.5% 0;gap:5px}
+ .brand{gap:6px;font-size:21px}.brand>svg{width:43px;height:43px}.brand span{font-size:10px;letter-spacing:.09em}
+ nav{gap:8px}nav button{height:40px;font-size:15px;padding:0 12px;gap:5px}.round{width:40px;padding:0}.ic{width:20px;height:20px}
+ main{width:min(94%,620px);padding:0 0 26px;grid-template-columns:100%;gap:8px;min-height:0;margin-top:10px}
+ #petPlace{transform:none;display:grid;grid-template-columns:28% 1fr;grid-template-rows:auto auto;justify-content:center;align-items:center;gap:6px 10px;margin:0 auto;width:min(96%,420px)}
+ .meadow{grid-row:1/3;width:min(100%,17.2svh);min-width:76px;justify-self:end;margin:0}
+ #talk{grid-column:2;grid-row:1;max-width:100%;padding:6px 10px;font-size:14px;line-height:1.44;border:2px solid white;border-radius:17px;justify-self:start;align-self:end}
+ #talk:after{width:12px;height:12px;transform:rotate(138deg);bottom:calc(50% - 7px);left:-7px}
+ #fodder{grid-column:2;grid-row:2;align-self:start;justify-self:start;gap:6px;border-width:2px;font-size:16px;padding:3px 9px;min-height:41px}
+ #fodder .grass{width:31px;height:31px}#fodder b{font-size:16px;min-width:32px;padding:2px 8px}
+ .sheet{padding:16px 15px 22px;border-radius:25px;border-width:4px}
+ #chapter{padding:7px 9px;font-size:14px;border-radius:13px}h2{font-size:17px}.levelhead,.levelhead .row{gap:8px}
+ #english{font-size:12px;margin:0}#counter{font-size:14px}#counter b{font-size:18px}
+ #progress{margin-top:13px;gap:4px}#progress i{height:7px}#task{margin:19px 0 15px}h1{font-size:24px}h1.long{font-size:20px}
+ #prompt{font-size:14px;margin-top:7px}#prompt.solved{font-size:20px}
+ #pad{min-height:112px;border-radius:16px;padding:7px 3px}
+ #diagram svg{max-height:245px}
+ #cards{margin:17px 0 1px;gap:12px 9px}.tile,#cards.few .tile{min-width:79px;padding:9px 16px;font-size:20px;border-radius:14px}
+ #cards.many .tile{font-size:18px;padding:8px 13px}
+ #feedback{font-size:15px;margin-top:17px;padding:10px}#result{gap:7px;margin-top:16px}#earned,#next{font-size:16px}#next{padding:11px 15px;min-width:0}
+}
+@media(max-width:490px){
+ nav{gap:6px}nav button{height:37px;padding:0 9px;font-size:14px}.round{width:37px}.ic{width:18px;height:18px}
+ .brand{font-size:18px;gap:4px}.brand>svg{width:35px;height:35px}.brand span{font-size:9px}
+ .modalBody{padding:5px 12px 19px}.modalHead{padding:12px 12px 7px}.modalBody button,.modalBody select{font-size:14px;padding:10px 8px}
+ .actions,.levels{gap:11px 7px}.slotRow span{font-size:12px}.slotRow button{padding:8px}
+}
+@media(max-width:370px){nav button:not(.round) .ic,.brand>svg{display:none}#english{font-size:11px}.sheet{padding:13px 9px 18px}.levelhead h2{font-size:15px}#talk{font-size:13px}#chapter{font-size:13px}#cards.many .tile{font-size:17px}}
+@media(max-height:760px) and (max-width:490px){
+ .topbar{padding-top:8px}main{margin-top:5px;gap:4px}.meadow{width:min(93%,14svh)}
+ .sheet{padding-top:12px;padding-bottom:17px}#task{margin:11px 0}
+ #progress{margin-top:10px}#cards{margin-top:12px;gap:10px 6px}
+ #cards.many .tile{font-size:17px;padding:7px 10px}#pad{padding:3px}#english{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* 竖屏保留小兔和答题板，横屏让题板与小兔并排。 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#storage>span{display:flex;flex-direction:column;line-height:1.1;align-items:center;min-width:44px}
+#saveState{font-size:12px;color:#287457;font-weight:700;margin-top:2px}
+#storage.warn #saveState{color:#944021}
+#saveSummary{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:0 0 13px;padding:13px 14px;background:#e8f5df;border-radius:17px;line-height:1.55;color:#20583b}
+#saveSummary button{flex:none;padding:9px 12px}
+#saveSummary small,.smallNote{font-size:14px}.smallNote{margin:15px 0;line-height:1.6}
+.codeField{width:100%;font:16px/1.5 ui-monospace,monospace;padding:10px 12px;margin:7px 0;border:2px solid #abc9aa;border-radius:12px;background:#fff;color:var(--ink)}
+#pairStatus{font-size:14px;margin:3px 0;color:#5f5322}
+#zoomSheet{display:none}
+.detailBoard{overflow:auto;background:#eff7ea;border-radius:18px;padding:12px}
+.detailBoard svg{display:block;min-width:535px;width:100%;height:auto}
+dialog{max-height:86vh;max-height:86dvh;overflow:auto}
+#diagram{min-width:0}
+#progress{min-width:0}
+#progress i{min-width:0}
+#pad{isolation:isolate}
+#prompt.solved{overflow-wrap:break-word}
+@media(pointer:coarse){
+ button,nav button,.slotRow button,.modalBody button,#prompt.solved button,#fodder{min-height:44px}
+ nav .round,#prompt.solved button,.modalHead button,.numbers button{min-width:44px}
+ .tile{min-height:48px}
+ #cards.many .tile{min-height:44px}
+ .sheet{scroll-margin-top:12px}
+ #feedback,#next{scroll-margin-bottom:18px}
+}
+@media(max-width:820px){
+ nav button{min-height:44px}
+ #storage{padding:0 10px}
+ #storage .ic{display:none}
+ #storage>span{min-width:38px}
+ nav .round{width:44px}
+ .levelhead>div{min-width:0}
+ #progress{gap:4px}
+ #task{margin-top:clamp(14px,2.3vh,21px)}
+ #diagram svg{max-height:220px}
+ .sheet{border-width:3px}
+ #cards{gap:13px 10px;padding-bottom:5px}
+ #cards.many{gap:11px 8px}
+ .meadow{width:min(100%,16vh);width:min(100%,16svh)}
+ #english{font-size:12px}
+ #result{margin-top:16px}
+ #saveSummary{padding:10px;gap:6px}
+ #talk{font-size:14px;max-width:100%}
+ #petPlace{min-width:0}
+ dialog .modalBody{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+ #pad{cursor:zoom-in}
+ #zoomSheet{display:flex;position:absolute;right:0;bottom:0;padding:0;min-height:0;height:27px;width:27px;box-shadow:none;border-radius:9px;background:#ffffffaa;color:#456c53}
+ #zoomSheet svg{height:16px;width:16px}
+ #pad{padding-bottom:18px}
+ .detailBoard{overflow:auto;border-radius:16px;background:#eff7ea;padding:12px;touch-action:pan-x pan-y}
+ .detailBoard svg{display:block;min-width:535px;width:100%;height:auto}
+}
+@media(max-width:475px){
+ .topbar{padding:10px 3% 0}
+ nav{gap:6px}
+ #map{gap:4px}
+ .sheet{padding:14px 13px 19px}
+ #chapter{padding:7px 8px}
+ #counter{font-size:14px}
+ #title{font-size:17px}
+ #cards.many .tile{padding:7px 10px}
+ #cards.few .tile{min-width:91px}
+ #task{margin-bottom:12px}
+ .modalBody .actions button{padding:10px 6px}
+ #pad{padding-top:6px}
+ #storage{padding:0 7px}
+ .numbers{gap:9px}
+}
+@media(max-width:375px){
+ #map .ic{display:none}
+ .brand{font-size:17px}
+ .brand>svg{display:block;width:31px}
+ .brand span{font-size:9px}
+ #english{font-size:11px}
+ .brand{letter-spacing:.025em}
+ #counter{font-size:13px}
+ #title{font-size:15px}
+ .modalHead h2{font-size:17px}
+ .slotRow{gap:5px}
+ #saveSummary small{font-size:13px}
+}
+@media(max-width:340px){.brand>svg{display:none}.sheet{padding:12px 8px 18px}#talk{font-size:13px}.modalBody .actions button{font-size:13px}}
+@media(max-width:820px) and (orientation:landscape) and (min-width:560px){
+ main{grid-template-columns:minmax(0,27fr) minmax(0,73fr);width:96%;gap:12px;align-items:center}
+ #petPlace{display:flex;flex-direction:column;margin:0 auto;align-items:center}
+ #fodder,#talk{align-self:center}
+ .meadow{width:min(82%,36vh)}
+ #talk:after{display:none}
+ #pad{min-height:92px}
+ #diagram svg{max-height:160px}
+ #task{margin:10px 0}
+ h1{font-size:21px}
+}
+@media(min-width:821px) and (max-height:530px){
+ #diagram svg{max-height:140px}
+ #pad{min-height:95px;padding:6px 12px}#task{margin:12px 0}#cards{margin-top:15px}
+ .sheet{padding-top:13px;padding-bottom:18px}
+ main{margin-top:6px}
+}
+
 </style>
 </head>
 <body>
-<main>
-<header>
-<div><div class="logo"><i>◉</i> ORBIT</div><small>星轨 / ARCADE 01</small></div>
-<div>
-<button id="sound">♫ 音效开</button>
-<button id="p" disabled>Ⅱ 暂停</button>
-</div>
+<!-- 矢量图标与森林布景，无需网络资源。 -->
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs>
+  <g id="acorn" stroke="#713f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#ffc05e" d="M8 26Q8 49 27 52Q47 46 46 26Z"/><path fill="#ea8d3f" stroke="none" d="M13 39Q36 50 42 29L44 29Q43 44 27 50Q18 47 13 39"/>
+    <path fill="#a75e33" d="M25 17Q24 9 30 5L33 8L29 17M5 26C4 9 49 9 49 26Q49 32 26 31T5 26Z"/>
+    <path fill="#69b842" d="M25 15Q10 18 6 4Q22 1 25 15"/><path d="M19 37v1m15-1v1M24 40q3 3 6 0" fill="none"/>
+    <path d="M12 23l3-2m6-1 2-1m9 0 1 1m7 1 2 2" stroke="#eda860" stroke-width="2"/>
+  </g>
+  <g id="grassImg" stroke="#3e642b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
+   <path fill="#8eb945" d="M21 42L3 12Q19 14 25 29Q18 7 9 3Q29 3 34 22L39 6L38 30L53 18Q43 35 40 43L45 57L21 60Z"/>
+   <path fill="#d8e959" d="M25 40Q19 25 7 23Q22 20 28 30Q27 15 26 3Q35 11 34 27Q39 9 57 9Q43 21 36 41Z"/>
+   <path fill="#5c9c3d" d="M11 57L27 43Q20 33 4 30Q20 26 32 36Q42 25 58 27Q42 35 36 44L45 52L31 58L27 51L22 60Z"/>
+   <path d="M19 43Q33 39 40 37Q44 38 44 45L23 50Q19 49 19 43Z" stroke="#9b4e23" fill="#ffac46"/>
+  </g>
+  <g id="leaf"><path d="M1 14Q2 1 16 1Q17 16 1 14" fill="currentColor"/><path d="M0 16l11-10" stroke="#ffffff88" fill="none" stroke-width="1.8"/></g>
+  <g id="heart"><path d="M12 22C9 19-2 12 2 5Q6-1 12 6Q18-1 22 5C26 12 15 19 12 22" fill="#ff8285" stroke="#c74954" stroke-width="1.4"/><path d="M5 8q0-2 2-2" stroke="white" stroke-width="2" stroke-linecap="round"/></g>
+  <g id="ico-save"><path d="M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4Z M8 3v6h8V3 M7 21v-7h10v7"/></g>
+  <g id="ico-map"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Z M9 2v17m6-14v17"/></g>
+  <g id="ico-voice"><path d="M2 9h4l5-5v16l-5-5H2Z" fill="currentColor"/><path d="M15 8q4 4 0 8M18.5 5q7 7 0 14"/></g>
+  <g id="ico-off"><path d="M2 9h4l5-5v16l-5-5H2Z M16 9l6 6m-6 0 6-6"/></g>
+  <g id="ico-x"><path d="M6 6l12 12M18 6L6 18"/></g>
+  <g id="ico-ok"><path d="M4 12l5 5L20 6"/></g>
+  <g id="ico-export"><path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5"/></g>
+  <g id="ico-import"><path d="M4 15v5h16v-5M12 15V3m5 5-5-5-5 5"/></g>
+  <g id="ico-hint"><path d="M9 17c0-3-4-3-4-8a7 7 0 1 1 14 0c0 5-4 5-4 8Zm1 4h4"/></g>
+</defs></svg>
+<svg id="forest" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#90d9ed"/><stop offset=".48" stop-color="#d6f7ed"/><stop offset=".72" stop-color="#fff3af"/></linearGradient>
+  <linearGradient id="grassland" x2=".18" y2="1"><stop stop-color="#ddec78"/><stop offset=".45" stop-color="#a5d863"/><stop offset="1" stop-color="#75c567"/></linearGradient>
+  <linearGradient id="path" x2=".4" y2="1"><stop stop-color="#f6eaae"/><stop offset="1" stop-color="#ffd694"/></linearGradient>
+  <linearGradient id="pineShade" x2=".2" y2="1"><stop stop-color="#6abf84"/><stop offset="1" stop-color="#287f66"/></linearGradient>
+  <g id="fir">
+    <path fill="#82573b" d="M-7 0L-4-178H6L9 0Z"/>
+    <path fill="currentColor" d="M-4-313q4-13 10 0Q21-248 49-213q7 11-26 11q24 41 50 66q13 15-35 13q28 46 59 66Q120-36 7-26Q-119-34-97-56Q-61-84-43-123Q-88-120-72-136Q-32-183-29-203Q-62-201-49-216Q-18-252-4-313Z"/>
+    <path fill="#ffffbf36" d="M-4-313Q-20-243-49-216Q-61-201-29-203Q-44-166-72-136Q-88-120-43-123Q-64-78-97-56Q-116-40-42-32L-4-112l-33 10L-3-178l-22 4L4-269Z"/>
+  </g>
+  <g id="bank"><path fill="currentColor" d="M-130 22C-146-14-121-59-82-49C-88-102-19-125 10-79C46-126 104-91 88-48C129-55 141-24 133 13Q118 34 90 22Q73 53 37 34Q-1 61-45 32Q-93 57-100 22Q-119 37-130 22Z"/><path fill="#ddff9c3d" d="M-109-35q15-22 40 2q-28-7-40-2M-68-60q7-40 48-31q-33 2-48 31M39-70q34-13 40 24q-15-28-40-24"/></g>
+  <g id="puff" fill="#fffef3"><path d="M-105 0q-28-7-2-18q12-6 27-4Q-68-69-25-48C-9-117 70-96 68-36Q110-51 116-16Q161-10 132 0Z"/><path fill="white" d="M-80 12h82q7 3 0 5h-82q-5-2 0-5m163-7h25v5H83Z"/></g>
+  <g id="cap" stroke="#a65234" stroke-width="3">
+    <path fill="#ffeed2" d="M-12 0Q-33 56 1 54T11 0"/>
+    <path fill="#fc7551" d="M-52 3Q-43-49-4-52Q35-53 54 3Q53 19-42 14Q-53 13-52 3"/>
+    <path fill="#d95836" stroke="none" d="M-47 7Q23 12 32-28Q52-5 52 4Q35 20-47 7"/>
+    <g fill="#fff3d5" stroke="none"><circle r="10" cx="-14" cy="-27"/><circle r="7" cx="21" cy="-16"/><circle r="6" cx="-35" cy="-6"/></g>
+  </g>
+  <g id="bloom">
+   <path d="M0 1q-4 17 0 24M0 21q-16-4-15-13Q-1 6 0 21M1 19q2-13 14-11q0 7-14 11" fill="#4b9c50" stroke="#4b9c50" stroke-width="2.5"/>
+   <path fill="currentColor" d="M0-8C-12-21-17-4-8-2Q-24 3-10 10Q-3 12-2 6C-7 22 13 16 7 5C23 11 19-9 8-5C16-16-2-21 0-8"/>
+   <circle r="5.5" fill="#ffb52f"/>
+  </g>
+  <g id="wood"><path fill="#ad7139" d="M-13 0v-75l11-13 14 9V0Z"/><path fill="#edb873" d="M-13-3v-75l12-12 8 10v77Z"/><path fill="#ffe2a1" d="M-13-3v-75l12-12 8 10-9-4-6 9v72Z"/><circle cy="-54" cx="-4" r="3" fill="#aa6934"/></g>
+  <g id="oak">
+    <path d="M-48 0C-10-55-8-226-42-319L7-363L14-255L112-315L123-289Q20-228 29-175L67 0Z" fill="#8e593e"/>
+    <path d="M-23-268Q-5-170-21-110L-14-42L-38-2L12-21L2-158Q23-203 6-250Z" fill="#be8045"/>
+    <use href="#bank" transform="translate(10 -292) scale(2.1 2.25)" color="#398c58"/>
+    <use href="#bank" transform="translate(50 -335) scale(1.9 2)" color="#59a856"/>
+    <use href="#bank" transform="translate(-12 -390) scale(2.1 1.6)" color="#8fc74f"/>
+    <path fill="#cde75e" d="M141-400q1-26 24-32-1 22-24 32M138-398q-24-6-23-32 21 5 23 32M156-383q7-20 29-14-8 19-29 14M80-350q2-30 26-27-3 21-26 27M74-346q-16-5-19-23 21 3 19 23"/>
+  </g>
+ </defs>
+ <rect width="1440" height="900" fill="url(#sky)"/>
+ <circle cx="337" cy="211" r="93" fill="#fff4b34d"/><circle cx="337" cy="211" r="76" fill="#fff3b0aa"/><circle cx="337" cy="211" r="61" fill="#ffed96"/>
+ <g class="drift"><use href="#puff" transform="translate(196 252) scale(1.42)"/><use href="#puff" transform="translate(520 151) scale(.61)"/><use href="#puff" transform="translate(1010 215) scale(1.37)"/><use href="#puff" transform="translate(1371 153) scale(.83)"/></g>
+ <g stroke="#579a9a" fill="none" stroke-width="3.7" stroke-linecap="round"><path d="M398 158q10-4 15 6q4-10 14-8M444 137q7-3 10 4q4-7 11-5M458 178q6-3 9 4q3-6 9-4"/></g>
+ <path fill="#a0d7c5" d="M0 429Q184 340 266 408L356 347Q402 310 491 381Q610 229 708 340L987 462Q1239 197 1440 357V760H0Z"/>
+ <g id="woods"></g>
+ <path fill="#b3db77" d="M0 555Q301 423 702 572Q1096 399 1440 513V900H0Z"/>
+ <g id="hills"></g>
+ <path fill="url(#grassland)" d="M0 613Q323 507 658 580Q1050 650 1440 557V900H0Z"/>
+ <path fill="url(#path)" d="M888 569Q454 630 803 692Q1188 752 465 900H1117Q1225 703 864 674Q519 628 924 569Z"/>
+ <path fill="#ffffe55c" d="M632 856q18-10 38-1t-38 1M774 819q36-9 46 0t-46 0M849 865q22-13 37 0t-37 0M914 805q12-6 24 0t-24 0"/>
+ <g id="fence" transform="translate(0 -111)"></g>
+ <use href="#oak" transform="translate(0 614) scale(.74 .91)"/><use href="#oak" transform="translate(1450 627) scale(-.76 .85)"/>
+ <g id="flowers"></g>
+ <use href="#bank" color="#519f54" transform="translate(-50 748) scale(1.18 1.2)"/><use href="#bank" color="#459757" transform="translate(1460 713) scale(1.28 1.2)"/>
+ <use href="#cap" transform="translate(1325 755) rotate(9) scale(1.18)"/><use href="#cap" transform="translate(1250 787) rotate(-14) scale(.68)"/>
+ <use href="#cap" transform="translate(115 740) rotate(-13) scale(.8)"/>
+ <use href="#bank" color="#5cae4f" transform="translate(128 912) scale(1.51 .91)"/><use href="#bank" color="#368e58" transform="translate(-17 902) scale(1.34 1.4)"/>
+ <use href="#bank" color="#58aa59" transform="translate(1253 961) scale(1.4 1.15)"/><use href="#bank" color="#338565" transform="translate(1425 931) scale(1.5 1.59)"/>
+ <use href="#bloom" color="#fff9ee" transform="translate(89 834) scale(1.36)"/><use href="#bloom" color="#ffd169" transform="translate(50 808) scale(.9)"/><use href="#bloom" color="#fff6e8" transform="translate(1371 844) scale(1.5)"/>
+</svg>
+<header class="topbar">
+  <div class="brand"><svg viewBox="0 0 54 54" aria-hidden="true"><use href="#acorn"/></svg><div>句子森林<span>SENTENCE WOODS</span></div></div>
+  <nav aria-label="游戏菜单">
+    <button id="sound" class="round" aria-label="关闭音效"></button>
+    <button id="map"><svg viewBox="0 0 24 24" class="ic"><use href="#ico-map"/></svg>地图</button>
+    <button id="storage"><svg viewBox="0 0 24 24" class="ic"><use href="#ico-save"/></svg><span>存档<small id="saveState" role="status">读取中</small></span></button>
+  </nav>
 </header>
-<div class="stats">
-<div class="stat"><small>SCORE · 得分</small><b id="s">000</b></div>
-<div class="stat"><small>LEVEL · 等级</small><b id="level">01</b></div>
-<div class="stat"><small>BEST · 纪录</small><b id="b">000</b></div>
-</div>
-<canvas id="c" width="800" height="800" tabindex="0" aria-label="星轨游戏，点击切换轨道"></canvas>
-<footer>
-<span class="legend"><i class="dot" style="color:#62fff0"></i>你的飞船</span>
-<span class="legend" style="color:#ffdc8b">✦ 收集星星</span>
-<span class="legend"><i class="dot" style="color:#ff507e"></i>避开障碍</span>
-</footer>
-<div class="hint"><kbd>Space</kbd> 或点击画面切换轨道　 <kbd>P</kbd> 暂停</div>
+<main>
+ <aside id="petPlace" aria-label="小兔麦麦">
+   <div id="talk" role="status"></div>
+   <div class="meadow">
+    <div class="shadow"></div>
+    <button id="bunny" aria-label="小兔麦麦，点一下和它玩" type="button">
+     <svg id="rabbit" viewBox="0 0 300 357" aria-hidden="true">
+      <defs><linearGradient id="fur" x2=".15" y2="1"><stop stop-color="#fffef6"/><stop offset=".7" stop-color="#fff9eb"/><stop offset="1" stop-color="#ffdea9"/></linearGradient></defs>
+      <g fill="url(#fur)" stroke="#683f2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+       <g class="feet"><ellipse cx="105" cy="326" rx="37" ry="22" transform="rotate(-8 105 326)"/><ellipse cx="207" cy="325" rx="35" ry="21" transform="rotate(12 207 325)"/></g>
+       <g class="chest">
+        <path d="M78 302Q44 320 35 299Q16 282 36 272Q42 249 67 265Z"/>
+        <path d="M96 220C43 297 78 334 156 335C228 335 250 301 211 220Z"/>
+        <ellipse fill="#fffef4" stroke="none" cx="150" cy="295" rx="43" ry="32"/>
+        <path d="M100 241Q62 257 39 238L44 263L25 276Q65 292 110 259Z" fill="#ef7137"/>
+        <path d="M82 222Q141 251 227 221L222 250Q151 282 84 251Z" fill="#ff9540"/>
+        <path d="M91 248Q62 281 96 289Q113 290 119 268M192 269Q204 299 227 280Q235 270 218 250" fill="url(#fur)" class="paws"/>
+        <g id="head">
+         <g id="earL"><path d="M83 136C-5 34 64-54 119 113Z"/><path fill="#ffb4a4" stroke="none" d="M88 112C18 7 79 10 104 107Z"/></g>
+         <g id="earR"><path d="M177 114C212-37 308 19 217 138Z"/><path fill="#ffb4a4" stroke="none" d="M193 110C215 19 280 11 209 113Z"/></g>
+         <path d="M53 153C75 71 225 74 253 151C287 228 222 244 149 245C65 247 21 213 53 153Z"/>
+         <path d="M64 151Q74 129 92 122" fill="none" stroke="#fff" stroke-width="9"/>
+         <g id="tuft" fill="#95cb45" stroke="#476933" stroke-width="4.5">
+          <path d="M146 107Q144 83 145 75" fill="none"/><path d="M145 88Q107 97 100 55Q134 53 145 88"/>
+          <path d="M146 84Q150 48 194 52Q185 88 146 84" fill="#b4da55"/>
+          <path d="M146 84l21-17m-24 20-22-14" fill="none" stroke-width="2.8"/>
+         </g>
+         <g fill="#ffb2a2" stroke="none"><ellipse cx="86" cy="197" rx="21" ry="11"/><ellipse cx="227" cy="196" rx="21" ry="11"/></g>
+         <path d="M80 196l-3 4m12-5-3 5m138-5-3 4m12-4-3 4" stroke-width="3.2" stroke="#f08278"/>
+         <g id="eyes" stroke="none" fill="#482d21"><ellipse cx="108" cy="172" rx="10" ry="14"/><ellipse cx="206" cy="172" rx="10" ry="14"/><g fill="white"><circle cx="105" cy="166" r="3.7"/><circle cx="203" cy="166" r="3.7"/></g></g>
+         <path id="happyEyes" d="M96 174q12-19 24 0M194 174q12-19 24 0" fill="none"/>
+         <g id="mouth"><path d="M141 193q8 13 16-1q9 14 17 0" fill="none" stroke-width="4.6"/><path d="M151 185q0-4 6-4t6 4q-6 10-12 0" fill="#663c2c" stroke-width="2.5"/></g>
+         <g class="nibble"><path d="M161 197Q191 169 225 196Q221 223 161 197" fill="#8ccb4e" stroke="#447c36" stroke-width="3"/><path d="M163 198l36-2" stroke="#569132" stroke-width="3"/></g>
+        </g>
+       </g>
+      </g>
+     </svg>
+    </button>
+   </div>
+   <button id="fodder" aria-pressed="false"><svg viewBox="0 0 64 64" class="grass"><use href="#grassImg"/></svg><span id="grassName">草料</span><b id="amount">1</b></button>
+ </aside>
+ <section class="sheet" aria-label="拼句子">
+  <div class="levelhead"><div class="row"><span id="chapter"></span><div><h2 id="title"></h2><span id="english"></span></div></div><span id="counter"></span></div>
+  <div id="progress"></div>
+  <div id="task"><h1 id="zh"></h1><div id="prompt" aria-live="polite"></div></div>
+  <div id="pad"><div id="diagram"></div><button id="zoomSheet" aria-label="放大结构图"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M16 16l5 5M10 7v6M7 10h6"/></svg></button></div>
+  <div id="cards"></div>
+  <div id="feedback" role="status" hidden></div>
+  <div id="result" hidden><div id="earned"></div><button class="green" id="next">下一题</button></div>
+ </section>
 </main>
+<dialog id="pop" aria-labelledby="modalTitle"></dialog>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status" hidden></div>
+<!-- woods-sync -->
 <script>
-const c=document.getElementById('c'),g=c.getContext('2d'),
-p=document.getElementById('p'),sound=document.getElementById('sound'),
-S=document.getElementById('s'),B=document.getElementById('b'),
-L=document.getElementById('level'),tau=Math.PI*2
-let t=0,last=0,a=0,r=214,target=214,score=0,best=0,state=0,
-items=[],trail=[],particles=[],ac,enabled=true,flash=0
-const stars=Array.from({length:210},()=>({
- x:Math.random()*800,y:Math.random()*800,
- size:Math.random()*1.7+.3,phase:Math.random()*tau
-}))
-try{best=+localStorage.orbitBest||0}catch{}
-const pad=n=>String(n).padStart(3,'0')
-B.textContent=pad(best)
-function beep(f){
- if(!ac||!enabled)return
- let o=ac.createOscillator(),v=ac.createGain()
- o.frequency.value=f;o.connect(v);v.connect(ac.destination)
- v.gain.setValueAtTime(.06,ac.currentTime)
- v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.22)
- o.start();o.stop(ac.currentTime+.23)
-}
-function add(){
- let prev=items.at(-1)?.a??a,lane=Math.random()<.5?214:314
- items.push({a:prev+1.36,lane})
-}
-function xy(angle,d){
- return [400+Math.sin(angle)*d,400-Math.cos(angle)*d]
-}
-function burst(x,y,color,n){
- for(let i=0;i<n;i++){
- let u=Math.random()*tau,v=50+Math.random()*240
- particles.push({x,y,vx:Math.cos(u)*v,vy:Math.sin(u)*v,
- life:.35+Math.random()*.45,color})
+'use strict';
+const $=id=>document.getElementById(id);
+const icon=n=>'<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><use href="#ico-'+n+'"/></svg>';
+const grass='<svg class="grass" viewBox="0 0 64 64" aria-hidden="true"><use href="#grassImg"/></svg>';
+const heart='<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><use href="#heart"/></svg>';
+
+function forest(){
+ let seed=731, rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ function add(layer,shape,x,y,k,color,rot=0){
+   $(layer).insertAdjacentHTML('beforeend','<use href="#'+shape+'" transform="translate('+x+' '+y+') rotate('+rot+') scale('+k+')" color="'+color+'"/>');
+ }
+ for(let i=0;i<38;i++)add('woods','fir',i*41,545+39*Math.sin(i*.45),.34+rnd()*.36,'#7ac2a6');
+ for(let i=0;i<22;i++)add('hills','fir',i*73,580+22*Math.sin(i*.73),.3+rnd()*.64,'#50aa83');
+ for(let i=0;i<12;i++)add('hills','bank',i*137,568+32*Math.cos(i*.57),.66+rnd()*.5,i%2?'#8cca5b':'#78bc60');
+ for(let end of [false,true]){
+   let side=end?-1:1, edge=end?1440:0;
+   $('fence').insertAdjacentHTML('beforeend','<path d="M'+edge+' 623l'+side*491+' 37M'+edge+' 656l'+side*491+' 32" stroke="#b78042" stroke-width="16"/><path d="M'+edge+' 618l'+side*491+' 37M'+edge+' 651l'+side*491+' 32" stroke="#f1bd7a" stroke-width="11"/>');
+   for(let i=0;i<7;i++)add('fence','wood',edge+side*i*82,701+i*3.8,1.16-i*.06,'',side*(rnd()-.5)*10);
+ }
+ for(let i=0;i<172;i++){
+   let x=rnd()*1440, y=602+rnd()*313;
+   if((x>460&&x<1140)||(y<690&&x<450))continue;
+   if(i%4===0)add('flowers','bloom',x,y,.37+(y-600)*.002,['#fffef5','#ffe474','#ffbb98'][i%3],(rnd()-.5)*28);
+   else $('flowers').insertAdjacentHTML('beforeend','<path transform="translate('+x+' '+y+') scale('+(.28+rnd()*.65)+')" fill="'+(i%2?'#619f4c99':'#ebfa8e')+'" d="M-7 0l-9-15 12 7 4-14 4 15 11-4-7 11Z"/>');
  }
 }
-function tap(){
+forest();
+
+/* 题库，每行依次是句子结构、英文和中文。下划线连接同一张卡片上的词。
+   感叹号后的数字是旧版题号，用于迁移旧存档。每组按难度排列。
+   s 主语，v 动词，o 宾语，l 系动词，p 形容词表语，n 名词表语。
+   a、b、t 分别修饰主语、宾语、表语，x、y 是额外修饰词，d 是副词。
+   i 介词，j 介词宾语，u 修饰介词宾语，c 连词。大写字母是第二个分支。 */
+const book = [
+['主语与动词','Subject & Main Verb',`
+sv|Bunnies hop|小兔们蹦蹦跳跳。!0
+sv|Birds sing|鸟儿们唱歌。!1
+sv|Frogs swim|青蛙们游泳。
+sv|She smiled|她笑了。
+sv|Milo is_running|米洛正在跑步。!2
+sv|They can_fly|它们会飞。
+sv|We will_return|我们将会回来。
+sv|Uncle_Ben was_fishing|本叔叔当时在钓鱼。
+sv|Fireflies have_appeared|萤火虫已经出现了。
+sv|Mrs._Green will_be_reading|格林太太到时会在读书。`],
+['直接宾语','Direct Object',`
+svo|Dogs chase balls|狗狗追球。
+svo|Mia hugs Leo|米娅拥抱利奥。!4
+svo|Pandas eat bamboo|熊猫吃竹子。!3
+svo|He helps us|他帮助我们。
+svo|I found shells|我找到了贝壳。
+svo|We are_picking apples|我们正在摘苹果。!5
+svo|They can_build boats|他们会造船。
+svo|Aunt_May made pancakes|梅阿姨做了薄饼。
+svo|Mr._Brown will_visit us|布朗先生将会来看望我们。
+svo|Uncle_Ray has_packed lunch|雷叔叔已经打包好了午餐。`],
+['形容词','Adjectives',`
+asv|Small birds sing|小鸟儿们唱歌。
+asv|White rabbits hop|白兔们蹦蹦跳跳。
+svbo|We like red apples|我们喜欢红苹果。
+asvo|Hungry cubs drink milk|饥饿的幼崽们喝牛奶。
+asvbo|Happy kids fly red kites|快乐的孩子们放红风筝。!7
+asvbo|Green frogs catch little flies|绿色的青蛙捕捉小飞虫。!8
+asvbo|Tiny rabbits eat sweet berries|小兔子们吃甜甜的浆果。!6
+xasv|Three young foxes are_playing|三只小狐狸正在玩耍。
+xasvo|Two hungry ducks found corn|两只饥饿的鸭子找到了玉米。
+xasvbo|Four little birds built warm nests|四只小鸟搭了温暖的窝。`],
+['副词修饰动词','Adverbs Modifying Verbs',`
+svd|Dogs bark loudly|狗狗大声地叫。
+svd|Ben swims fast|本游得很快。!10
+svd|Owls fly silently|猫头鹰静静地飞。!9
+sdv|Lily often sings|莉莉经常唱歌。!11
+svd|Milo will_arrive tomorrow|米洛明天将会到达。
+svod|We read books daily|我们每天读书。
+asvd|Little ducks swim slowly|小鸭子们慢慢地游泳。
+asdvo|Busy bees often visit flowers|忙碌的蜜蜂经常造访花朵。
+asvbod|Young artists paint bright flowers carefully|小画家们仔细地画着鲜艳的花朵。
+asdvbo|Clever squirrels sometimes hide tasty nuts|聪明的松鼠有时会藏起美味的坚果。`],
+['形容词作表语','Predicate Adjectives',`
+slp|Snow is white|雪是白色的。
+slp|Berries are sweet|浆果很甜。!12
+slp|Max is sleepy|麦克斯困了。!13
+slp|Puppies were hungry|小狗们当时饿了。!14
+aslp|My bag is heavy|我的包很重。
+aslp|These flowers are yellow|这些花是黄色的。
+aslp|Our kitten was quiet|我们的小猫当时很安静。
+xaslp|Two little owls were awake|两只小猫头鹰当时醒着。
+xaslp|Those red apples are delicious|那些红苹果很美味。
+xaslp|My younger sister will_be happy|我的妹妹会很开心。`],
+['名词作表语','Predicate Nouns',`
+sln|We are students|我们是学生。
+sln|They are friends|他们是朋友。!17
+sltn|Mia is a painter|米娅是一名画家。!15
+sltn|Pip is an owl|皮普是一只猫头鹰。!16
+asln|My teacher is Mr._Green|我的老师是格林先生。
+asln|These birds are robins|这些鸟是知更鸟。
+slytn|Leo is a good swimmer|利奥是个游泳好手。
+asltn|Her mother was an engineer|她妈妈曾是一名工程师。
+aslytn|Our dog is a loyal friend|我们的狗是一位忠诚的朋友。
+aslytn|My brother will_be a great cook|我的哥哥将会成为一位很棒的厨师。`],
+['介词短语修饰名词','Adjectival Phrases',`
+sijv|Birds in trees sing|树上的鸟儿们唱歌。!18
+sijv|Kids from London wave|来自伦敦的孩子们挥手。!19
+sijv|Fish in ponds swim|池塘里的鱼游来游去。
+sijlp|Flowers in gardens are colorful|花园里的花五颜六色。
+siujv|Rabbits near the pond hop|池塘边的兔子们蹦蹦跳跳。!20
+siujv|Leaves on this tree fall|这棵树上的叶子飘落了。
+siujlp|Apples in my basket are fresh|我篮子里的苹果很新鲜。
+siujvo|Birds on the roof eat seeds|屋顶上的鸟儿们吃种子。
+siujvbo|Children from our town make paper boats|来自我们镇的孩子们做纸船。
+asiujvbo|The rabbit under that tree loves red carrots|那棵树下的兔子喜欢红胡萝卜。`],
+['介词短语修饰动词','Adverbial Phrases',`
+svij|We swim after school|我们放学后游泳。!21
+svij|Ducks hide under bridges|鸭子们躲在桥下。!22
+svij|Ben reads before bed|本在睡前读书。
+sviuj|Milo sleeps by the fire|米洛睡在炉火旁。!23
+sviuj|They ran across the field|他们跑过了田野。
+asviuj|Small birds flew over our house|小鸟儿们飞过我们家的房顶。
+svoij|We ate lunch at noon|我们在中午吃了午餐。
+svoiuj|Mia found shells on the beach|米娅在海滩上找到了贝壳。
+asvoiuj|My sister plays chess after her lessons|我妹妹下课后下棋。
+asvoiuj|Our class will_plant trees during the holidays|我们班将在假期里种树。`],
+['并列主语','Compound Subjects',`
+scSv|Mia and Leo dance|米娅和利奥跳舞。!24
+scSv|Dogs and cats play|狗狗和猫咪一起玩。!25
+scSv|You and I agree|你和我的意见一致。
+scSv|Sam or May will_sing|萨姆或梅会唱歌。!26
+scSvo|Foxes and owls hunt mice|狐狸和猫头鹰捕捉老鼠。
+scSlp|Milo and Ella are happy|米洛和埃拉很开心。
+scSvbo|Mum and Dad baked small cakes|妈妈和爸爸烤了小蛋糕。
+ascASv|Red birds and yellow butterflies fly|红色的鸟和黄色的蝴蝶在飞。
+ascASvo|My aunt and your uncle grow flowers|我的阿姨和你的叔叔种花。
+ascASvbo|Two boys and three girls made paper planes|两个男孩和三个女孩做了纸飞机。`],
+['并列谓语','Compound Predicates',`
+svcV|Pip hops and skips|皮普又蹦又跳。!27
+svcV|Kids laugh and clap|孩子们又笑又拍手。!28
+svcV|We ran and jumped|我们又跑又跳。!29
+svcV|You can_stay or can_leave|你可以留下或离开。
+asvcV|The puppy barked and jumped|这只小狗又叫又跳。
+asvcV|Our team tried but lost|我们队努力了，却输了。
+svdcV|Leo smiled shyly and waved|利奥害羞地笑了笑，又挥挥手。
+svdcVD|Mia sings softly and dances gracefully|米娅轻声歌唱，优雅地起舞。
+asvdcVD|Young rabbits jump high and run fast|小兔子们跳得高，跑得快。
+asvdcVD|My brother spoke clearly and listened carefully|我哥哥说话清晰，听得仔细。`],
+['并列直接宾语','Compound Direct Objects',`
+svocO|I like milk and tea|我喜欢牛奶和茶。
+svocO|Bears eat berries and fish|熊吃浆果和鱼。!30
+svocO|Ella draws stars and moons|埃拉画星星和月亮。!31
+svocO|We can_pick apples or pears|我们可以摘苹果或梨。!32
+asvocO|Our class planted trees and flowers|我们班种了树和花。
+svbocO|Dad bought fresh bread and milk|爸爸买了新鲜的面包和牛奶。
+svocBO|Milo found shells and smooth stones|米洛找到了贝壳和光滑的石头。
+svbocBO|We packed red apples and green grapes|我们装好了红苹果和绿葡萄。
+asvbocBO|My sister grows sweet corn and yellow beans|我的姐姐种甜玉米和黄豆。
+asvbocBO|Our team will_build small bridges and wide paths|我们队将修建小桥和宽阔的小路。`],
+['并列表语','Compound Complements',`
+slpcP|Snow is cold and white|雪又冷又白。
+slpcP|Foxes are quick and clever|狐狸敏捷又聪明。!33
+slpcP|Pip is small but brave|皮普个头小却很勇敢。!34
+slncN|They are singers and dancers|他们既是歌手也是舞者。!35
+aslpcP|Our puppy is playful and friendly|我们的小狗既爱玩又友善。
+aslncN|My cousins are runners and swimmers|我的表亲们既是跑步运动员也是游泳运动员。
+sltncTN|Mia is a singer and an artist|米娅是一位歌手，也是一位艺术家。
+aslpcP|These peaches will_be soft and sweet|这些桃子会变得又软又甜。
+asltncTN|Her parents are good cooks and kind neighbors|她的父母既是好厨师，也是和善的邻居。
+asltncTN|Our coach was an athlete and a teacher|我们的教练曾是一名运动员，也是一名老师。`]
+];
+// 挑战题增加一张与中文意思不符的干扰卡。
+const extraCards=[
+ ['was cooking','have vanished','will be singing'],
+ ['cookies','them','breakfast'],
+ ['old','flowers','cold'],
+ ['never','carelessly','always'],
+ ['asleep','green','sad'],
+ ['artist','noisy','sister'],
+ ['river','wooden','above'],
+ ['mountain','before','paint'],
+ ['blue','cousin','boats'],
+ ['loudly','slowly','carelessly'],
+ ['yellow','purple','narrow'],
+ ['sour','bad','pilot']
+];
+const SIZE=10, QUESTIONS=[], migrated={};
+book.forEach(([name,en,lines],unit)=>{
+  const list=lines.trim().split('\n');
+  if(list.length!==SIZE) throw Error('课内题量有误');
+  list.forEach((item,step)=>{
+    const [pattern,raw,translation]=item.split('|'), [zh,legacy]=translation.split('!');
+    const seq=pattern.replaceAll(' ',''), parts=raw.split(' '), w={};
+    const id=QUESTIONS.length;
+    if(legacy!==undefined) migrated[legacy]=id;
+    if(new Set(seq).size!==seq.length || seq.length!==parts.length)throw Error(raw);
+    Array.from(seq).forEach((r,i)=>w[r]=parts[i].replaceAll('_',' '));
+    let order=Array.from('sSvlVopnOPNcxaAbBdDytTiju').filter(r=>w[r]);
+    if(!unit && [1,3,4,7,9].includes(step))order.reverse();
+    if(order.length!==seq.length)throw Error('检查词卡 '+raw);
+    if(step>=7)w.z=extraCards[unit][step-7];
+    QUESTIONS.push({name,en,seq,w,order,id,unit,step,zh,eng:raw.replaceAll('_',' ')+'.'});
+  });
+});
+const TOTAL=QUESTIONS.length;
+// 每次放词、答错、换题和喂养都写入自动存档，手动存档互相独立。
+const KEY='sentenceWoods.v4', LEGACY='woodsGame2';
+const unique=a=>[...new Set(a)], isID=n=>Number.isInteger(n)&&n>=0&&n<TOTAL;
+const validIDs=a=>Array.isArray(a)&&a.length<=TOTAL&&a.every(isID)&&unique(a).length===a.length;
+const maxInt=(n,max=100000000)=>Number.isSafeInteger(n)&&n>=0&&n<=max;
+const stamp=t=>Number.isSafeInteger(t)&&t>0&&t<=Date.now()+86400000;
+const timeText=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+function shuffle(list){
+ let a=[...list];for(let k=a.length-1;k>0;--k){let j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a;
+}
+function newPuzzle(id){
+ const q=QUESTIONS[id],pool=shuffle(q.seq);
+ // 初始词库避免按整句排列
+ if(pool.map(r=>q.w[r]).join(' ')+'.'===q.eng)pool.reverse();
+ if(q.w.z)pool.splice(Math.floor(Math.random()*(pool.length+1)),0,'z');
+ return {pool,pos:0,lastWrong:'',attempts:0,errors:0};
+}
+function fresh(){
+ const now=Date.now();
+ return {format:4,at:now,id:0,game:newPuzzle(0),won:[],miss:[],review:null,
+         hay:1,feeds:0,lastFed:now,remind:30,audio:true};
+}
+function checkSave(d){
+ const fail=()=>{throw Error('存档格式不正确或数据不完整')};
+ if(!d||d.format!==4||!isID(d.id)||!validIDs(d.won)||!validIDs(d.miss)||!stamp(d.at)||
+    !stamp(d.lastFed)||!maxInt(d.hay)||!maxInt(d.feeds)||typeof d.audio!=='boolean'||
+    ![5,15,30,60,120].includes(d.remind))fail();
+ const q=QUESTIONS[d.id],g=d.game,r=d.review;
+ if(!g||!Array.isArray(g.pool)||g.pool.length!==Object.keys(q.w).length||
+   !g.pool.every(a=>typeof a==='string'&&a.length===1&&Object.prototype.hasOwnProperty.call(q.w,a))||
+   unique(g.pool).length!==g.pool.length||!maxInt(g.pos,q.seq.length)||!maxInt(g.errors)||
+   !maxInt(g.attempts,g.errors)||typeof g.lastWrong!=='string'||
+   (g.attempts===0?g.lastWrong!=='':!(q.order.slice(g.pos+1).includes(g.lastWrong)||(q.w.z&&g.lastWrong==='z'&&g.pos<q.seq.length)))||
+   (g.pos===q.seq.length&&!d.won.includes(d.id)))fail();
+ if(r!==null&&(!r||!['mixed','redo'].includes(r.kind)||!validIDs(r.ids)||
+   !validIDs(r.errors)||!r.errors.every(k=>r.ids.includes(k))||
+   !maxInt(r.index,r.ids.length-1)||r.ids[r.index]!==d.id))fail();
+ return d;
+}
+function migrate(v){
+ const convert=ids=>unique(ids.filter(i=>maxInt(i,35)).map(i=>migrated[i]));
+ const d=fresh();
+ d.id=migrated[v.id]??0;d.game=newPuzzle(d.id);d.won=convert(v.won||[]);
+ d.miss=convert(v.miss||[]);d.hay=Math.max(1,d.won.length);d.audio=v.audio!==false;
+ return checkSave(d);
+}
+let blocked=false,unreadable=false,noticeTimer;
+function readSave(k){
  try{
- if(!ac&&window.AudioContext)ac=new AudioContext()
- if(ac&&ac.state==='suspended')ac.resume()
+   const raw=localStorage.getItem(k);if(!raw)return null;
+   const saved=JSON.parse(raw);
+   // 兼容更新题卡之前保存的进度。已放好的卡片位置不变。
+   if(saved?.format===4&&isID(saved.id)&&QUESTIONS[saved.id].w.z&&
+      Array.isArray(saved.game?.pool)&&!saved.game.pool.includes('z'))saved.game.pool.push('z');
+   return checkSave(saved);
+ }catch(e){if(e.name==='SecurityError')blocked=true;else if(k===KEY)unreadable=true;return null}
+}
+function init(){
+ const d=readSave(KEY);if(d)return d;
+ // 自动存档损坏时优先恢复上一笔本机记录。
+ const earlier=readSave(KEY+'.previous');
+ if(earlier)return earlier;
+ try{let old=localStorage.getItem(LEGACY);if(old&&!unreadable)return migrate(JSON.parse(old))}catch{}
+ return fresh();
+}
+const needsRecovery=!readSave(KEY);
+let state=init();
+// 手机网页的本机存档与网页存档使用同一份数据，局域网和正式网站都能运行。
+const SYNC_PROFILE=KEY+'.sync1';
+let bridge=null, syncText='', profileWritable=true;
+const snapshot=()=>JSON.parse(JSON.stringify(state));
+function savedLabel(text=syncText){
+ syncText=text;
+ const el=$('saveState');
+ let label=text || '已保存';
+ if(blocked||unreadable||!profileWritable)label='请备份';
+ el.textContent=label;
+ $('storage').classList.toggle('warn',label==='进度待选'||label==='请备份');
+ $('storage').setAttribute('aria-label','存档，'+label);
+ const info=$('syncLabel');
+ if(info)info.textContent=fullState();
+ const btn=$('syncMenu');if(btn)btn.textContent=bridge?.conflict?'选择进度':'换设备';
+}
+function fullState(){
+ if(blocked||unreadable||!profileWritable)return '浏览器限制了存储，请导出备份';
+ if(!bridge)return '已自动保存在本机';
+ if(syncText==='已同步')return '本机和服务器都已保存';
+ if(syncText==='进度待选')return '两份进度不同，请选择要保留的进度';
+ return '已存本机，正在等待同步';
+}
+function backupNow(){
+ try{localStorage.setItem(KEY+'.previous',JSON.stringify(state))}catch{}
+}
+function applyCloud(d){
+ // 只接受通过题库校验的存档。写回本机不再触发反向上传。
+ const incoming=checkSave(d);
+ backupNow();
+ state=incoming;
+ let success=false;
+ try{localStorage.setItem(KEY,JSON.stringify(state));success=true}catch{}
+ blocked=!success;
+ const dialogWasOpen=dialog.open;
+ if(dialogWasOpen)dialog.close();
+ resetPet();stopVoice();render();
+ toast(success?'已恢复服务器保存的进度。':'已读入网页进度，浏览器无法写入本机。');
+}
+function setupBridge(){
+ if(!window.createWoodsSync){savedLabel();return}
+ const load=()=>{try{return JSON.parse(localStorage.getItem(SYNC_PROFILE))}catch{return null}};
+ const write=p=>{
+   try{localStorage.setItem(SYNC_PROFILE,JSON.stringify(p));profileWritable=true}
+   catch{profileWritable=false}
+ };
+ try{
+  bridge=window.createWoodsSync({read:load,write,snapshot,apply:applyCloud,validate:checkSave,status:savedLabel});
+  bridge.start(needsRecovery);
+  window.addEventListener('online',()=>bridge.run());
+  setInterval(()=>{if(!document.hidden)bridge.run()},30000);
+ }catch{bridge=null;savedLabel();toast('同步暂不可用，进度会保存在本机。')}
+}
+function deviceMenu(){
+ if(!bridge)return;
+ const different=bridge.conflict;
+ if(different){
+   const remote=different.state;
+   popup('选择继续哪份进度',
+    '<p>本机和另一台设备都做了更改。自动同步已暂停。</p>'+
+    '<p><b>本机</b><br>'+info(state)+' · 已完成 '+state.won.length+' 题 · '+state.hay+' 捆草料</p>'+
+    '<p><b>服务器</b><br>'+(remote?info(remote)+' · 已完成 '+remote.won.length+' 题 · '+remote.hay+' 捆草料':'暂时没有记录')+'</p>'+
+    '<p>选择后，所选的进度将在两台设备上使用。也可以先关闭此窗口，导出本机存档。</p>'+
+    '<div class="actions"><button class="soft" id="keepLocal">保留本机</button><button class="green" id="useRemote" '+(!remote?'disabled':'')+'>使用服务器</button></div>');
+   $('keepLocal').onclick=()=>{dialog.close();bridge.resolveConflict(false)};
+   $('useRemote').onclick=()=>{dialog.close();bridge.resolveConflict(true)};
+   return;
+ }
+ const formatted=bridge.code.match(/.{4}/g).join('-');
+ popup('换设备继续玩',
+  '<p id="syncLabel">'+fullState()+'</p>'+
+  '<p>等原设备显示“已同步”，复制它的同步码。在新设备打开同一网站，进入“存档”中的“换设备”，再粘贴同步码。</p>'+
+  '<label for="myCode">我的同步码</label>'+
+  '<input id="myCode" class="codeField" type="password" readonly autocomplete="off">'+
+  '<div class="actions"><button class="soft" id="showCode">显示</button><button class="green" id="copyCode">复制同步码</button></div>'+
+  '<p class="smallNote">持有同步码的人可以读取和修改此进度，请保管好。无需填写姓名或手机号。</p>'+
+  '<label for="otherCode">从另一台设备接入</label>'+
+  '<input id="otherCode" class="codeField" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="粘贴原设备的同步码" maxlength="64">'+
+  '<p id="pairStatus" role="status"></p>'+
+  '<div class="actions"><button class="soft" id="backToSave">返回存档</button><button class="green" id="checkCode">查看进度</button></div>');
+ const own=$('myCode'),other=$('otherCode'),status=$('pairStatus'),check=$('checkCode');
+ own.value=formatted;
+ $('showCode').onclick=()=>{
+   const reveal=own.type==='password';own.type=reveal?'text':'password';
+   $('showCode').textContent=reveal?'隐藏':'显示';
+ };
+ $('copyCode').onclick=async()=>{
+   try{await navigator.clipboard.writeText(formatted);status.textContent='同步码已复制。'}
+   catch{own.type='text';$('showCode').textContent='隐藏';own.focus();own.select();own.setSelectionRange(0,own.value.length);status.textContent='请长按选中的同步码复制。'}
+ };
+ $('backToSave').onclick=()=>storageMenu();
+ check.onclick=async()=>{
+  if(other.value.toLowerCase().replace(/[\s-]/g,'')===bridge.code){status.textContent='这就是当前正在使用的进度。';return}
+  check.disabled=true;status.textContent='正在读取进度…';
+  try{
+   const data=await bridge.find(other.value);
+   if(!dialog.open||!check.isConnected)return;
+   ask('接入这份进度？',info(data.state)+'<br>已完成 '+data.state.won.length+' 题 · '+data.state.hay+' 捆草料。<br>接入后本机将使用这份进度。手动存档仍会保留。','确认接入',()=>bridge.use(data));
+  }catch(err){status.textContent=/同步码|原设备/.test(err.message)?err.message:'暂时无法读取，请检查网络和同步码。'}
+  finally{check.disabled=false}
+ };
+}
+function updateFromOtherTab(){
+ const saved=readSave(KEY);
+ if(blocked||!saved||JSON.stringify(saved)===JSON.stringify(state))return;
+ state=saved;stopVoice();resetPet();render();
+}
+function resumeGame(){
+ updateFromOtherTab();
+ petUI();
+ if(bridge){bridge.changedTab();bridge.run()}
+}
+function pauseGame(){
+ stopVoice();
+ // 每次选词和喂养都已同步写入本机。不要让旧标签在退出时把新进度写回去。
+ if(blocked&&!unreadable)writeSave();
+ if(bridge?.pending)bridge.run();
+}
+window.addEventListener('storage',e=>{
+ if(e.key===KEY&&e.newValue)updateFromOtherTab();
+ if(e.key===SYNC_PROFILE&&e.newValue&&bridge)bridge.changedTab();
+});
+document.addEventListener('visibilitychange',()=>document.hidden?pauseGame():resumeGame());
+window.addEventListener('pagehide',pauseGame);
+window.addEventListener('pageshow',e=>{if(e.persisted)resumeGame()});
+
+function toast(text,ms=2750){
+ clearTimeout(noticeTimer);
+ const el=$('toast');el.textContent=text;el.hidden=false;
+ noticeTimer=setTimeout(()=>el.hidden=true,ms);
+}
+function writeSave(k=KEY){
+ if(k===KEY&&unreadable){
+   // 先保留有问题的旧记录，再启用新存档。
+   try{
+    const original=localStorage.getItem(KEY);
+    if(original)localStorage.setItem(KEY+'.recovery.'+Date.now(),original);
+    unreadable=false;
+   }catch{return false}
+ }
+ if(k===KEY)state.at=Math.max(Date.now(),state.at+1);
+ try{
+   if(k===KEY){
+     const prior=localStorage.getItem(KEY);
+     if(prior)try{checkSave(JSON.parse(prior));localStorage.setItem(KEY+'.previous',prior)}catch{}
+   }
+   localStorage.setItem(k,JSON.stringify(state));
+   blocked=false;
+   if(k===KEY&&bridge)bridge.save();
+   savedLabel();
+   return true;
+ }catch{
+   if(!blocked)toast('浏览器无法保存，请从“存档”导出文件。',5000);
+   blocked=true;
+   if(k===KEY&&bridge)bridge.save();
+   savedLabel();return false;
+ }
+}
+function exportGame(){
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download='句子森林-第'+(Math.floor(state.id/SIZE)+1)+'关-'+Date.now()+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+function info(d){
+ let q=QUESTIONS[d.id];
+ return '第 '+(q.unit+1)+' 关 · 第 '+(q.step+1)+' 题'+(d.review?'（复习）':'')+
+  ' · 已拼 '+d.game.pos+'/'+q.order.length+' 词卡';
+}
+const dialog=$('pop');
+function popup(title,body){
+ dialog.innerHTML='<div class="modalHead between"><h2 id="modalTitle">'+title+'</h2><button aria-label="关闭" id="closePop">'+icon('x')+'</button></div><div class="modalBody">'+body+'</div>';
+ $('closePop').onclick=()=>dialog.close();
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+}
+function ask(title,text,action,callback){
+ popup(title,'<p>'+text+'</p><div class="actions"><button class="soft" id="cancel">取消</button><button id="confirm" class="green">'+action+'</button></div>');
+ $('cancel').onclick=()=>storageMenu();$('confirm').onclick=callback;
+}
+function restore(d){
+ state=checkSave(d);unreadable=false;dialog.close();resetPet();stopVoice();render();
+ toast(writeSave()?'已恢复进度，继续玩吧！':'已读入本次进度，离开前请导出存档。');
+}
+async function importGame(file){
+ if(!file)return;
+ try{
+  if(file.size>150000)throw Error();
+  const d=checkSave(JSON.parse(await file.text()));
+  ask('导入存档',info(d)+'<br>已有 '+d.hay+' 捆草料，喂养过 '+d.feeds+' 次。<br>导入将替换当前进度，手动存档仍会保留。','确认导入',()=>restore(d));
+ }catch{
+  storageMenu('文件无法读取。请选择从新版《句子森林》导出的 JSON 存档。原进度已保留。');
+ }
+}
+function storageMenu(msg=''){
+ const current=info(state);
+ const rows=[1,2,3].map(n=>{
+   let d=readSave(KEY+'.'+n);
+   return '<div class="slotRow between"><div><strong>存档 '+n+'</strong><span>'+
+    (d?info(d)+'<br>'+timeText(d.at)+' · 草料 '+d.hay+' 捆':'空位')+
+    '</span></div><button class="soft" id="write'+n+'">'+(d?'覆盖':'保存')+'</button>'+
+    '<button class="green" id="read'+n+'" '+(d?'':'disabled')+'>读档</button></div>';
+ }).join('');
+ popup('存档与读档', (msg?'<p role="status"><b>'+msg+'</b></p>':'')+
+  '<div id="saveSummary"><div><b id="syncLabel">'+fullState()+'</b><br><small>进度时间 '+timeText(state.at)+'</small></div>'+
+  (bridge?'<button class="green" id="syncMenu">'+(bridge.conflict?'选择进度':'换设备')+'</button>':'')+'</div>'+
+  '<p>'+current+'<br>完成 '+state.won.length+' / '+TOTAL+' 题 · 草料 '+state.hay+' 捆 · 喂养 '+state.feeds+' 次</p>'+
+  rows+'<div class="between line"><div>喂养提醒<small>上次喂养：'+(state.feeds?timeText(state.lastFed):'还没喂过麦麦')+'</small></div><select id="reminder" aria-label="提醒间隔">'+
+  [5,15,30,60,120].map(n=>'<option value="'+n+'" '+(n===state.remind?'selected':'')+'>'+n+' 分钟</option>').join('')+'</select></div>'+
+  '<div class="actions"><button id="export" class="green">'+icon('export')+'导出存档</button><button id="import" class="soft">'+icon('import')+'导入存档</button></div>'+
+  '<p style="margin:18px 0 0;font-size:14px">'+(bridge?'当前进度会自动同步。三个手动档位只保存在本机。换设备前请复制同步码，或导出存档。':'进度自动保存在当前浏览器。换设备或清理浏览器前，先导出存档，在新设备上导入。')+'</p>');
+ if(bridge)$('syncMenu').onclick=deviceMenu;
+ for(let n=1;n<=3;n++){
+  const slot=KEY+'.'+n;
+  $('write'+n).onclick=()=>{
+   const save=()=>{const success=writeSave(slot);if(success)writeSave();storageMenu(success?'已保存到存档 '+n+'。':'本机写入失败，请导出存档文件。')};
+   if(readSave(slot))ask('覆盖存档 '+n+'？','确认后，这个位置将保存当前进度。','确认覆盖',save);else save();
+  };
+  $('read'+n).onclick=()=>{
+   const d=readSave(slot);if(!d)return storageMenu('此存档不可用。');
+   ask('读入存档 '+n+'？',info(d)+'<br>当前自动存档将被替换。','确认读档',()=>restore(d));
+  };
+ }
+ $('export').onclick=exportGame;$('import').onclick=()=>$('importFile').click();
+ $('reminder').onchange=e=>{state.remind=Number(e.target.value);writeSave();petUI()};
+}
+$('importFile').onchange=e=>{const file=e.target.files[0];e.target.value='';importGame(file)};
+$('storage').onclick=()=>storageMenu();
+
+// 句子图。长竖线分开主谓，短竖线引出宾语，向左倾的线引出表语。
+const roles={
+ s:['主语','Subject','句子在说谁或什么？把它放在长竖线左边。'],
+ v:['动词','Verb','找出谁在做什么，把动作放在长竖线右边。'],
+ o:['直接宾语','Object','动作指向谁或什么？把它放在短竖线右边。'],
+ l:['系动词','Linking verb','哪个词连接主语和它的特点或身份？把它放在斜隔线左边。'],
+ p:['形容词表语','Predicate adjective','主语是什么样的？把说明特点的词放在斜隔线右边。'],
+ n:['名词表语','Predicate noun','主语是谁，或属于哪一类？把身份放在斜隔线右边。'],
+ a:['修饰词','Modifier','主语是什么样的，或是哪一个？把修饰词写在主语下方。'],
+ x:['修饰词','Modifier','先看主语前面的第一个词，表示有几个、哪个或谁的。'],
+ b:['修饰词','Modifier','动作指向的东西是什么样的？把描述它的词放在宾语下方。'],
+ d:['副词','Adverb','动作是怎样、何时或多常发生的？把它写在动词下方。'],
+ y:['冠词','Article','找到身份名词前的冠词，放在第一条斜线上。'],
+ t:['修饰词','Modifier','看一看，哪个词放在身份名词前面，说明是哪一个或什么样的？'],
+ i:['介词','Preposition','哪个词引出地点、时间或来源？把它放在通往小横线的斜线上。'],
+ j:['介词宾语','Object of a preposition','介词后面提到了什么事物、时间或地点？把名词写在小横线上。'],
+ u:['修饰词','Modifier','看看介词后面的名词，哪个词说明了是哪一个，或是谁的？'],
+ c:['连词','Conjunction','哪个词表示“和”“或者”或“但是”？它负责把两条分支连起来。']
+};
+function role(q,r){
+ const key=r.toLowerCase();
+ if(['a','b','t','u'].includes(key)){
+  const a=roles[key][2];
+  if(/^(the|a|an)$/i.test(q.w[r]))return ['冠词','Article',a];
+  if(/^(small|white|red|happy|green|tiny|young|hungry|little|warm|fresh|sweet|busy|bright|clever|tasty|heavy|younger|loyal|great|good|yellow|paper|smooth|wide|kind|playful|quiet|new)$/i.test(q.w[r]))return ['形容词','Adjective',a];
+ }
+ return roles[key];
+}
+function feedback(q,g){
+ const r=q.order[g.pos], bad=g.lastWrong, [zh,en,why]=role(q,r);
+ const branch=r.toUpperCase()===r?'看下方分支。':q.w[r.toUpperCase()]?'看上方分支。':'';
+ let note=branch+why;
+ if(r==='i')note=q.unit===6?'问“哪一个？”从主语下面引出表示位置或来源的介词。':'问“在哪里或什么时候做？”用动词下方的介词引出答案。';
+ if(r==='a'&&q.w.x)note='主语前有两个修饰词，这里选紧靠主语的那个。';
+ if(bad.toLowerCase()===r.toLowerCase())note='并列的词按中文题目中的顺序排列，第一个在上，第二个在下。';
+ if(bad==='z')note='「'+q.w.z+'」和题目的意思不符。'+note;
+ if(g.attempts>=2)note='试试「'+q.w[r]+'」。'+note;
+ return icon('hint')+'<span><b>'+zh+' · '+en+'</b><br>'+note+'</span>';
+}
+function diagram(q,g){
+ const w=q.w,order=q.order,active=order[g.pos];
+ const used=new Set(order.slice(0,g.pos)), mainV=w.l?'l':'v',end=w.o?'o':w.n?'n':w.p?'p':null;
+ const fork=w.S?'s':w.V?'v':w.O?'o':w.N?'n':w.P?'p':'';
+ const mods={s:'xa',S:'A',v:'d',V:'D',o:'b',O:'B',n:'yt',N:'T'};
+ const children=r=>Array.from(mods[r]||'').filter(k=>w[k]);
+ const branchPad=32;
+ const parts=['s',mainV,...(end?[end]:[])];
+ const separation=fork?(children(fork).length?163:113):0;
+ const Y=64+separation/2;
+ let right=12,bottom=Y+34,lines='',boxes='';
+ function line(x,y,x2,y2,dotted=false){
+  lines+='<path d="M'+x+' '+y+'L'+x2+' '+y2+'" stroke="#416755" stroke-width="3.2" stroke-linecap="round" '+(dotted?'stroke-dasharray="3 6"':'')+'/>';
+ }
+ function box(r,x,y,width,angle=0,h=43){
+  let on=r===active,filled=used.has(r),str=filled?w[r]:on?'?':'';
+  const size=Math.min(h*.61,(width-9)/Math.max(1,str.length*.59));
+  const color=filled?'#c6efd1':on?'#ffe19a':'#fffef9';
+  const border=filled?'#73be89':on?'#e59019':'#a3bc9e';
+  boxes+='<g transform="translate('+x+' '+y+') rotate('+angle+')" class="'+(on?'target':'')+'">'+
+    '<rect x="'+(-width/2)+'" y="'+(-h-5)+'" width="'+width+'" height="'+h+'" rx="'+Math.round(h*.29)+'" fill="'+color+'" stroke="'+border+'" stroke-width="'+(on?2.8:2)+'" '+(filled?'':'stroke-dasharray="7 5"')+'/>'+
+    '<text fill="'+(on?'#995c16':'#1b543d')+'" text-anchor="middle" y="'+(-h/2-5+size*.345)+'" font-size="'+size+'" font-weight="bold">'+str+'</text></g>';
+ }
+ function slope(r,x,y){
+  line(x,y,x+108,y+108);box(r,x+63,y+63,91,45,34);
+  bottom=Math.max(bottom,y+116);right=Math.max(right,x+133);
+ }
+ function singleWidth(r){
+  return Math.max(143,Math.min(212, Math.ceil(w[r].length*12.8)+41),children(r).length>1?222:0);
+ }
+ function single(r,x,y,length){
+  line(x,y,x+length,y);
+  const offset=r==='l'?-18:0;
+  box(r,x+(length+offset)/2,y,length-22-Math.abs(offset));
+  const leaves=children(r);
+  leaves.forEach((k,n)=>slope(k,x+12+n*74,y));
+  if(w.i&&((r==='s'&&q.unit===6)||(r==='v'&&q.unit===7))){
+   const start=x+13+leaves.length*74;
+   slope('i',start,y);
+   const base=start+108;
+   line(base,y+108,base+156,y+108);box('j',base+85,y+108,124,0,38);
+   right=Math.max(right,base+157);
+   if(w.u)slope('u',base+18,y+108);
+  }
+  bottom=Math.max(bottom,y+22);
+ }
+ let at=8;
+ for(const r of parts){
+  if(r!==fork){
+   const wid=singleWidth(r)+(r==='l'?18:0)+(r==='s'&&w.a&&w.i&&q.unit===6?76:0);
+   single(r,at,Y,wid);at+=wid;
+  }else{
+   const left=r==='s',upper=r.toUpperCase(),wid=Math.max(singleWidth(r),singleWidth(upper));
+   const x=at+(left?0:55+branchPad),join=left?x+wid+branchPad+55:at;
+   const edge=left?x+wid+branchPad:x-branchPad;
+   const y1=64,y2=64+separation;
+   for(let [part,y] of [[r,y1],[upper,y2]]){
+     line(join,Y,edge,y);line(edge,y,left?x+wid:x,y);single(part,x,y,wid);
+   }
+   line(edge,y1,edge,y2,true);
+   box('c',edge-20,Y-22,54,90,30);
+   at+=wid+55+branchPad;
+  }
+  if(r==='s')line(at,Y-56,at,Y+26);
+  if(r===mainV&&end)line(at-(w.l?24:0),Y-54,at,Y);
+ }
+ let width=Math.max(right,at)+9,height=bottom+8;
+ let label=order.filter(r=>used.has(r)).map(r=>w[r]).join('、');
+ return '<svg viewBox="0 0 '+width+' '+height+'" style="max-width:'+Math.floor(width*1.62)+'px" role="img" aria-label="句子结构图，'+(label?'已填 '+label:'还没有填词')+'">'+lines+boxes+'</svg>';
+}
+// 小兔、奖励动画与声音
+let selected=false, petTimer=0, talking='',ctx;
+function sound(notes){
+ if(!state.audio)return;
+ try{
+  if(!ctx)ctx=new (window.AudioContext || window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();
+  notes.forEach((n,i)=>{
+   const osc=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+i*.093;
+   osc.frequency.value=n;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.065,t+.015);
+   gain.gain.exponentialRampToValueAtTime(.0001,t+.3);osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+.32);
+  });
  }catch{}
- if(state===2){pause();return}
- if(state!==1){
- a=score=0;r=target=214;items=[];trail=[];particles=[]
- add();add();add();state=1;p.disabled=false
- p.textContent='Ⅱ 暂停';flash=0
- }else target=528-target
- beep(target===214?330:440)
 }
-function pause(){
- if(!state||state===3)return
- state=3-state;p.textContent=state===2?'▷ 继续':'Ⅱ 暂停'
+function stopVoice(){try{speechSynthesis.cancel()}catch{}}
+function readAnswer(){
+ const q=QUESTIONS[state.id];if(state.game.pos!==q.order.length)return;
+ try{
+  stopVoice();const speech=new SpeechSynthesisUtterance(q.eng);
+  speech.lang='en-US';speech.rate=.79;
+  speech.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))toast('这台设备暂时没有可用的英文朗读。')};
+  speechSynthesis.speak(speech);
+ }catch{toast('这台设备暂不支持英文朗读。')}
 }
-c.onpointerdown=e=>{e.preventDefault();tap()}
-p.onclick=()=>{pause();p.blur()}
-sound.onclick=()=>{
- enabled=!enabled
- sound.textContent=enabled?'♫ 音效开':'♫ 音效关'
- sound.blur()
- if(enabled)beep(660)
+function soundUI(){
+ $('sound').innerHTML=icon(state.audio?'voice':'off');
+ $('sound').setAttribute('aria-label',state.audio?'关闭音效':'开启音效');
 }
-window.onkeydown=e=>{
- if(e.repeat)return
- if(e.code==='Space'){e.preventDefault();tap()}
- if(e.code==='KeyP')pause()
+$('sound').onclick=()=>{state.audio=!state.audio;soundUI();writeSave();sound([540,680])};
+function center(el){const r=el.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}
+function fly(mark,from,to,wait,scale=1){
+ if(!Element.prototype.animate||typeof matchMedia!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const [x,y]=from,dx=to[0]-x,dy=to[1]-y;
+ let tag=document.createElement('span');tag.className='fx';tag.style.left=x+'px';tag.style.top=y+'px';tag.innerHTML=mark;document.body.appendChild(tag);
+ const move=(p,lift,size,rotate)=>'translate(-50%,-50%) translate('+dx*p+'px,'+(dy*p-lift)+'px) rotate('+rotate+'deg) scale('+size+')';
+ tag.animate([{transform:move(0,0,.42,-20),opacity:0},{transform:move(.14,23,scale,-9),opacity:1},
+  {transform:move(.56,65,scale*1.15,9),opacity:1},{transform:move(1,0,.7,20),opacity:0}],{duration:720,delay:wait,fill:'both',easing:'ease-in-out'}).onfinish=()=>tag.remove();
 }
-document.onvisibilitychange=()=>{if(document.hidden&&state===1)pause()}
-function step(dt){
- if(state!==1)return
- a+=dt*Math.min(3.55,1.55+score*.055)
- r+=Math.sign(target-r)*Math.min(880*dt,Math.abs(target-r))
- trail.unshift([a,r]);trail.length=Math.min(22,trail.length)
- let q=items[0]
- if(a>=q.a){
- if(Math.abs(r-q.lane)>42){
- state=3;p.disabled=true;beep(95);flash=1
- burst(...xy(a,r),'#ff507e',65)
- return
+function hearts(){
+ const [x,y]=center($('bunny')),w=$('bunny').offsetWidth;
+ for(let i of [-1,0,1])fly(heart,[x+i*w*.26,y-w*.12],[x+i*w*.45,y-w*.53],(1+i)*130,1.05);
+}
+function reward(){
+ fly(grass,center($('earned')),center($('fodder')),20);
+ setTimeout(()=>{$('fodder').classList.add('catch');setTimeout(()=>$('fodder').classList.remove('catch'),500)},540);
+ if(!selected)petAction('glee leap',state.hay===1?'有草料啦，点它再点我！':['又收获一捆草料！','好耶，你拼对了！','你真棒！'][state.won.length%3],2200);
+}
+function hungry(){return Date.now()-state.lastFed>=state.remind*60000}
+function petUI(){
+ const needs=hungry(),pet=$('petPlace'),btn=$('fodder');
+ $('amount').textContent=state.hay;
+ btn.setAttribute('aria-pressed',String(selected));
+ btn.setAttribute('aria-label','草料 '+state.hay+' 捆，'+(selected?'取消选择':'点击拿起'));
+ $('grassName').textContent=selected?'已拿起':'草料';
+ pet.classList.toggle('armed',selected);
+ $('bunny').setAttribute('aria-label',selected?'喂小兔麦麦一捆草料':'小兔麦麦，点一下和它玩');
+ let message=selected?'点我，开饭啦！':talking;
+ if(!message){
+  if(needs)message=state.hay?'肚子咕咕叫，能喂我一捆草吗？':'我饿啦，拼一句就有草料啦！';
+  else if(!state.feeds)message=state.hay?'点草料，再点我喂食吧！':'我是麦麦，一起闯关吧！';
+  else message=state.hay?['麦麦和你一起闯关！','我在听你读英文呢！','今天的草地真舒服！'][state.id%3]:'拼好一句，就能收一捆草！';
  }
- burst(...xy(a,q.lane),'#ffda80',21)
- items.shift();score++;add()
- beep([523,587,659,784,880,1046][(score-1)%6])
- if(score>best){best=score;try{localStorage.orbitBest=best}catch{}}
+ $('talk').classList.toggle('hungry',needs&&!selected&&!talking);
+ if($('talk').textContent!==message)$('talk').textContent=message;
+}
+function resetPet(){
+ selected=false;clearTimeout(petTimer);talking='';$('bunny').className='';petUI();
+}
+function petAction(cls,msg,duration=1800){
+ clearTimeout(petTimer);$('bunny').className='';void $('bunny').offsetWidth;
+ $('bunny').className=cls;talking=msg;petUI();
+ petTimer=setTimeout(()=>{talking='';$('bunny').className='';petUI()},duration);
+}
+$('fodder').onclick=()=>{
+ if(!state.hay){petAction('leap','草料用完啦，拼好一句收一捆！',2600);return}
+ const was=selected;resetPet();selected=!was;petUI();sound(selected?[480,645]:[420]);
+};
+$('bunny').onclick=()=>{
+ if(!selected||state.hay<=0){
+   if($('bunny').classList.contains('eating'))return;
+   selected=false;sound([545,740]);
+   petAction('leap glee',state.hay?'先点草料，再点我哦！':'摸摸耳朵，蹦蹦跳跳！');return;
+ }
+ selected=false;state.hay--;state.feeds++;state.lastFed=Date.now();writeSave();
+ sound([440,554,659,880]);petAction('eating','嚼嚼嚼，真好吃！谢谢你！',1800);hearts();
+};
+setInterval(petUI,12000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)petUI()});
+window.addEventListener('pageshow',petUI);
+
+// 答题界面只展示中文目标和打乱的词卡，拼好后才给出整句英文和朗读。
+const byUnit=u=>Array.from({length:SIZE},(_,k)=>u*SIZE+k);
+const passed=id=>state.won.includes(id);
+const tier=k=>k<3?'热身':k<7?'进阶':'挑战';
+function render(){
+ const q=QUESTIONS[state.id],g=state.game,review=state.review,done=g.pos===q.order.length;
+ const current=review?review.index:q.step, all=review?review.ids:byUnit(q.unit);
+ $('chapter').textContent=review?(review.kind==='mixed'?'复习':'重练'):'第 '+(q.unit+1)+' 关';
+ $('title').textContent=review?(review.kind==='mixed'?'综合复习':'错题重练'):q.name;
+ $('english').textContent=review?(review.kind==='mixed'?'Forest Challenge':'Try Again'):q.en;
+ $('counter').innerHTML=(review?'':tier(q.step)+'　')+'<b>'+(current+1)+'</b> / '+all.length;
+ $('progress').innerHTML=all.map((id,i)=>'<i class="'+(i===current&&!done?'current':(review?i<current||(i===current&&done):passed(id))?'past':'')+'"></i>').join('');
+ $('zh').textContent=q.zh;$('zh').className=q.zh.length>17?'long':'';
+ if(q.zh.includes('，')&&q.zh.length>14){
+   const cut=q.zh.indexOf('，')+1;
+   $('zh').innerHTML='<span>'+q.zh.slice(0,cut)+'</span><wbr><span>'+q.zh.slice(cut)+'</span>';
+ }
+ $('prompt').className=done?'solved':'';
+ if(done){
+   $('prompt').innerHTML='<span lang="en">'+q.eng+'</span><button id="say" aria-label="朗读完整英文">'+icon('voice')+'</button>';
+   $('say').onclick=readAnswer;
+ }else $('prompt').textContent=q.w.z?'选词填入亮起的空格，有一张多余词卡':'点选词卡，填入亮起的空格';
+ $('diagram').innerHTML=diagram(q,g);
+ const cards=$('cards');cards.replaceChildren();
+ cards.className=q.order.length>4?'many':q.order.length<4?'few':'';
+ g.pool.filter(r=>!done&&!q.order.slice(0,g.pos).includes(r)).forEach(r=>{
+   const b=document.createElement('button');
+   b.type='button';b.className='tile';b.textContent=q.w[r];b.lang='en';
+   b.onclick=()=>pick(r,b);cards.append(b);
+ });
+ $('feedback').hidden=!g.attempts||done;
+ $('feedback').innerHTML=g.attempts&&!done?feedback(q,g):'';
+ $('result').hidden=!done;
+ $('earned').innerHTML=done?grass+'<span>草料 +1</span>':'';
+ $('next').textContent=review?(current===all.length-1?'查看成绩':'下一题'):(q.step===SIZE-1?'本关小结':'下一题');
+ soundUI();petUI();
+}
+function pick(r,b){
+ const q=QUESTIONS[state.id],g=state.game,expected=q.order[g.pos];
+ if(!expected||!(q.order.slice(g.pos).includes(r)||(q.w.z&&r==='z')))return;
+ const review=state.review;
+ if(q.w[r]!==q.w[expected]){
+   g.lastWrong=r;g.attempts++;g.errors++;
+   if(!state.miss.includes(q.id))state.miss.push(q.id);
+   if(review&&!review.errors.includes(q.id))review.errors.push(q.id);
+   writeSave();sound([310,245]);
+   if(b){b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),440)}
+   $('feedback').innerHTML=feedback(q,g);$('feedback').hidden=false;
+   if(!selected&&!$('bunny').classList.contains('eating'))petAction('','没关系，再试一次！');
+   if($('feedback').getBoundingClientRect().bottom>innerHeight)$('feedback').scrollIntoView({block:'nearest',behavior:'smooth'});
+   return;
+ }
+ g.pos++;g.lastWrong='';g.attempts=0;
+ const done=g.pos===q.order.length;
+ if(done){
+   if(!passed(q.id))state.won.push(q.id);
+   if(!g.errors)state.miss=state.miss.filter(id=>id!==q.id);
+   state.hay++;
+ }
+ writeSave();sound(done?[523,659,784,1047]:[560,704]);render();
+ if(done){
+   reward();
+   if($('next').getBoundingClientRect().bottom>innerHeight)$('next').scrollIntoView({block:'nearest',behavior:'smooth'});
  }
 }
-function circle(x,y,d,color,fill=true,w=1){
- g.beginPath();g.arc(x,y,d,0,tau)
- if(fill){g.fillStyle=color;g.fill()}
- else{g.lineWidth=w;g.strokeStyle=color;g.stroke()}
+function begin(id,review=null){
+ stopVoice();dialog.close();state.review=review;state.id=id;state.game=newPuzzle(id);writeSave();render();
+ if(scrollY>0)window.scrollTo(0,0);
 }
-function glow(color,n=18){g.shadowColor=color;g.shadowBlur=n}
-function off(){g.shadowBlur=0}
-function label(str,y,size,color,weight=500){
- g.textAlign='center';g.textBaseline='middle'
- g.font=weight+' '+size+'px Arial,"Microsoft YaHei",sans-serif'
- g.fillStyle=color;g.fillText(str,400,y)
+function firstPending(){return QUESTIONS.find(q=>!passed(q.id))?.id??0}
+function next(){
+ const q=QUESTIONS[state.id],r=state.review;
+ if(state.game.pos!==q.order.length)return;
+ if(r){
+   if(r.index<r.ids.length-1){begin(r.ids[++r.index],r);return}
+   popup('复习完成！','<p>本轮完成 '+r.ids.length+' 题，其中 <b>'+(r.ids.length-r.errors.length)+' 题</b>一次拼对。共获得 '+r.ids.length+' 捆草料。</p><div class="actions"><button class="soft" id="goMap">查看地图</button><button class="green" id="carry">继续闯关</button></div>');
+   $('goMap').onclick=mapView;$('carry').onclick=()=>begin(firstPending());return;
+ }
+ if(q.step<SIZE-1){begin(q.id+1);return}
+ const ids=byUnit(q.unit),done=ids.filter(passed).length,full=state.won.length===TOTAL;
+ const remaining=ids.find(i=>!passed(i));
+ const heading=full?'整片森林都走完啦！':done===SIZE?'第 '+(q.unit+1)+' 关完成！':'本关小结';
+ const nextID=remaining??(q.unit<book.length-1?q.id+1:firstPending());
+ popup(heading,'<p>'+q.name+' · '+q.en+'<br>本关已完成 <b>'+done+' / '+SIZE+'</b> 题，全部进度 '+state.won.length+' / '+TOTAL+'。<br>还剩 '+state.hay+' 捆草料，喂过麦麦 '+state.feeds+' 次。</p><div class="actions"><button id="goMap" class="soft">关卡地图</button><button class="green" id="carry">'+(full?'综合复习':remaining!==undefined?'补做本关':q.unit===book.length-1?'继续闯关':'下一关')+'</button></div>');
+ $('goMap').onclick=mapView;$('carry').onclick=()=>full?reviewRun(false):begin(nextID);
 }
-function star(angle,d){
- let [x,y]=xy(angle,d)
- g.save();g.translate(x,y);g.rotate(t*.8)
- let z=17+Math.sin(t*5+angle)*2
- glow('#ffbc4f',23)
- g.beginPath()
- for(let j=0;j<8;j++){
- let u=j*Math.PI/4,v=j%2?z*.36:z
- g.lineTo(Math.cos(u)*v,Math.sin(u)*v)
- }
- g.closePath();g.fillStyle='#ffdc8b';g.fill()
- circle(0,0,4,'#fff9dd')
- g.restore()
+function reviewRun(redo){
+ const ids=shuffle(redo?state.miss:book.map((_,i)=>i*SIZE+Math.floor(Math.random()*SIZE)));
+ if(ids.length)begin(ids[0],{kind:redo?'redo':'mixed',ids,index:0,errors:[]});
 }
-function obstacle(angle,d){
- g.save();g.translate(400,400);g.rotate(angle)
- glow('#fa315d',18)
- g.strokeStyle='#ff507e';g.lineWidth=13;g.lineCap='round'
- g.beginPath();g.arc(0,0,d,-Math.PI/2-.063,-Math.PI/2+.063);g.stroke()
- off()
- g.strokeStyle='#ffe1e8';g.lineWidth=3
- g.beginPath();g.moveTo(-5,-d-5);g.lineTo(5,-d+5)
- g.moveTo(5,-d-5);g.lineTo(-5,-d+5);g.stroke()
- g.restore()
+function levelView(u){
+ const ids=byUnit(u),first=ids.find(n=>!passed(n));
+ popup('第 '+(u+1)+' 关 · '+book[u][0],'<p>'+book[u][1]+'<br>1–3 热身　4–7 进阶　8–10 挑战</p>'+
+  '<div class="numbers">'+ids.map(n=>'<button class="'+(passed(n)?'complete ':'')+(state.id===n?'here':'')+'" id="q'+n+'">'+(n%SIZE+1)+(passed(n)?icon('ok'):'')+'</button>').join('')+'</div>'+
+  '<p style="margin-top:17px">点题号可以重玩。绿色对勾表示已经完成。</p><div class="actions"><button class="soft" id="backMap">返回地图</button><button class="green" id="enter">'+(first===undefined?'再玩一遍':'继续本关')+'</button></div>');
+ for(const n of ids)$('q'+n).onclick=()=>begin(n);
+ $('backMap').onclick=mapView;
+ $('enter').onclick=()=>{if(first===state.id&&!state.review)dialog.close();else begin(first??ids[0])};
 }
-function ship(angle,d){
- let [x,y]=xy(angle,d)
- g.save();g.translate(x,y);g.rotate(angle)
- glow('#4dfff0',24)
- g.beginPath();g.moveTo(20,0);g.lineTo(-13,-12)
- g.lineTo(-7,0);g.lineTo(-13,12);g.closePath()
- g.fillStyle='#71fff1';g.fill()
- circle(0,0,4,'#ffffff')
- g.restore()
+function mapView(){
+ popup('森林地图','<p>完成 '+state.won.length+' / '+TOTAL+' 题 · 每拼好一句收获一捆草料。</p>'+
+ '<div class="actions"><button class="green" id="mix">综合复习 · 12</button><button class="soft" id="redo" '+(state.miss.length?'':'disabled')+'>错题重练 · '+state.miss.length+'</button></div>'+
+ '<div class="levels">'+book.map(([name],u)=>'<button class="'+(QUESTIONS[state.id].unit===u?'here':'')+'" id="unit'+u+'"><small>第 '+(u+1)+' 关　'+byUnit(u).filter(passed).length+' / '+SIZE+'</small>'+name+'</button>').join('')+'</div>');
+ book.forEach((_,u)=>$('unit'+u).onclick=()=>levelView(u));
+ $('mix').onclick=()=>reviewRun(false);$('redo').onclick=()=>reviewRun(true);
 }
-function draw(dt){
- g.clearRect(0,0,800,800)
- for(let z of stars){
- g.globalAlpha=.4+.3*Math.sin(t*1.4+z.phase)
- circle(z.x,z.y,z.size,'#bad8ff')
- }
- g.globalAlpha=1
- let halo=g.createRadialGradient(400,400,80,400,400,380)
- halo.addColorStop(0,'#5946cf33')
- halo.addColorStop(.6,'#25388619')
- halo.addColorStop(1,'#133d8300')
- circle(400,400,380,halo)
- for(let i=0;i<120;i++){
- let u=i*tau/120
- let [x,y]=xy(u,350),[xx,yy]=xy(u,i%10?355:365)
- g.strokeStyle=i%10?'#1b2b45':'#405777'
- g.lineWidth=i%10?1.4:2.4
- g.beginPath();g.moveTo(x,y);g.lineTo(xx,yy);g.stroke()
- }
- for(let d of [214,314]){
- circle(400,400,d,'#101e38',false,19)
- circle(400,400,d,'#354c70',false,2)
- g.setLineDash([2,15])
- circle(400,400,d-10,'#2f4161',false,2)
- g.setLineDash([])
- }
- let planet=g.createRadialGradient(350,330,8,405,410,158)
- planet.addColorStop(0,'#39477c')
- planet.addColorStop(.6,'#1e2855')
- planet.addColorStop(1,'#0a1027')
- glow('#5c53d844',40)
- circle(400,400,153,planet);off()
- circle(400,400,153,'#5361a4',false,1.5)
- g.save()
- g.beginPath();g.arc(400,400,152,0,tau);g.clip()
- for(let j=0;j<15;j++){
- g.beginPath()
- g.moveTo(210,260+j*22)
- g.bezierCurveTo(330,330+j*22,470,200+j*22,590,270+j*22)
- g.strokeStyle='#8294fc0d';g.lineWidth=9;g.stroke()
- }
- g.restore()
- let show=state===0?[{a:1.36,lane:214},{a:2.72,lane:314},{a:4.08,lane:214}]:items
- show.forEach((q,i)=>{
- g.globalAlpha=i===0?1:.66
- star(q.a,q.lane);obstacle(q.a,528-q.lane)
- })
- g.globalAlpha=1
- if(state!==3){
- let path=state===0?Array.from({length:22},(_,i)=>[.15*Math.sin(t)-i*.027,214]):trail
- path.forEach(([u,d],i)=>{
- g.globalAlpha=(1-i/22)*.68
- circle(...xy(u,d),Math.max(1,8-i*.34),'#52f8e7')
- })
- g.globalAlpha=1
- ship(state===0?.15*Math.sin(t):a,r)
- }
- for(let q of particles){
- if(state!==2){
- q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt
- }
- g.globalAlpha=Math.max(0,q.life)
- circle(q.x,q.y,3.5,q.color)
- }
- particles=particles.filter(q=>q.life>0)
- g.globalAlpha=1
- if(state===0){
- label('O R B I T',347,20,'#a9b8ef',600)
- label('星 轨',405,58,'#ffffff',900)
- label('点击开始  ›',466,23,'#73f9e6',600)
- }else if(state===1){
- label('S C O R E',338,17,'#94a8da')
- label(String(score),409,86,'#ffffff',800)
- label('× '+(Math.min(3.55,1.55+score*.055)/1.55).toFixed(2),474,20,'#69ffed')
- }else if(state===2){
- label('已暂停',382,39,'#ffffff',700)
- label('点击继续',445,23,'#6ff6eb')
- }else{
- label(score>=30?'挑战成功':'航行结束',339,26,score>=30?'#ffdb88':'#ff86a5',700)
- label(String(score),408,74,'#ffffff',800)
- label('点击再来一次',475,22,'#70f7ed',600)
- }
- if(flash>0){
- g.fillStyle='rgba(255,60,100,'+flash*.16+')'
- g.fillRect(0,0,800,800);flash=Math.max(0,flash-dt*3)
- }
- S.textContent=pad(score);B.textContent=pad(best)
- L.textContent=String(Math.min(9,1+Math.floor(score/5))).padStart(2,'0')
+$('map').onclick=mapView;$('next').onclick=next;
+$('pad').onclick=()=>{
+ if(!window.matchMedia('(max-width:820px)').matches)return;
+ const q=QUESTIONS[state.id];
+ popup('句子结构图','<p>'+q.zh+'</p><div class="detailBoard">'+diagram(q,state.game)+'</div><p class="smallNote">左右滑动查看整张图。</p>');
+ const area=dialog.querySelector('.detailBoard'),current=area.querySelector('.target');
+ if(current)area.scrollLeft+=current.getBoundingClientRect().left-area.getBoundingClientRect().left-area.clientWidth*.35;
+};
+if(needsRecovery){
+ const hadIssue=unreadable;writeSave();
+ if(hadIssue&&!unreadable)toast('上次的记录不完整，已尝试恢复。也可以在“存档”里选择手动进度。',6000);
 }
-function frame(now){
- let dt=Math.min(.04,(now-last)/1000);last=now
- if(state!==2)t+=dt
- step(dt);draw(dt);requestAnimationFrame(frame)
+render();
+setupBridge();
+if(blocked||unreadable){
+ $('storage').classList.add('warn');
+ toast('浏览器自动存档不可用。请点击“存档”导出进度。',6500);
 }
-requestAnimationFrame(frame)
 </script>
 </body>
 </html>
